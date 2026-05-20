@@ -129,7 +129,7 @@ public class Main {
                             }
                         }
                         eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
-                        committee = new Committee(committeeName, college.GetLecturerByLecturerName(headName),degreeLevel);
+                        committee = new Committee(committeeName, college.getLecturersOfCollege().get(headName),degreeLevel);
                         System.out.println();
                         college.AddCommittee(committee);
                         success=true;
@@ -177,6 +177,7 @@ public class Main {
                     }
                 }
                 if (success) {
+                    System.out.println();
                     System.out.println("The lecturer " + lecturerName + " added to "+committeeName+" committee!");
                 }
 

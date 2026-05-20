@@ -1,18 +1,17 @@
 //עדן לביא 216113621, מאיה לוטואק 328203112
 package eden_lavi_and_maya_lutvak;
-
 import java.io.Serializable;
-import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Department implements Serializable {
     private String departmentName;
     private int numberOfStudents;
-    private ArrayList<Lecturer> lecturers;
+    private HashMap<String,Lecturer> lecturers;
 
     public Department(String departmentName, int numberOfStudents) {
         this.departmentName = departmentName;
         this.numberOfStudents = numberOfStudents;
-        this.lecturers = new ArrayList<Lecturer>();
+        this.lecturers = new HashMap<String,Lecturer>();
     }
 
     public String getDepartmentName() {
@@ -31,18 +30,18 @@ public class Department implements Serializable {
         this.numberOfStudents = numberOfStudents;
     }
 
-    public ArrayList<Lecturer> getLecturers() {
+    public HashMap<String,Lecturer> getLecturers() {
         return lecturers;
     }
 
-    public void setLecturers(ArrayList<Lecturer> lecturers) {
+    public void setLecturers(HashMap<String,Lecturer> lecturers) {
         this.lecturers = lecturers;
     }
 
     public boolean AddLecturer(Lecturer lecturer) {
         if (lecturer != null && !IsLecturerInDepartment(lecturer)) {
-            ArrayList<Lecturer> lecturers = getLecturers();
-            lecturers.add(lecturer);
+            HashMap<String,Lecturer> lecturers = getLecturers();
+            lecturers.put(lecturer.getLecturerName(),lecturer);
             setLecturers(lecturers);
             return true;
         }
@@ -53,25 +52,25 @@ public class Department implements Serializable {
         if (lecturer == null) {
             return false;
         }
-        return getLecturers().contains(lecturer);
+        return getLecturers().containsKey(lecturer.getLecturerName());
     }
     public double GetAveregeWageOfLecturers() {
         double sum = 0;
-        for (int i = 0; i < getLecturers().size(); i++) {
-            if (getLecturers().get(i) != null) {
-                sum += getLecturers().get(i).getLecturerWage();
+        for (Lecturer lect : this.lecturers.values()) {
+            if (lect != null) {
+                sum += lect.getLecturerWage();
             }
         }
-        if (getLecturers().size()!=0) {
+        if (!getLecturers().isEmpty()) {
             return (sum/getLecturers().size());
         }
         return 0;
     }
     public int CountEssaysInDepartment() {
         int count=0;
-        for (int i = 0; i < getLecturers().size(); i++) {
-            if (getLecturers().get(i) != null && getLecturers().get(i).getLecturerDegree().getRank()>=3){
-                count+=((Doctor)getLecturers().get(i)).CountNumberOfEssays();
+        for (Lecturer lect : this.lecturers.values()) {
+            if (lect != null && lect.getLecturerDegree().getRank()>=3){
+                count+=((Doctor)lect).CountNumberOfEssays();
             }
         }
         return count;
@@ -82,13 +81,13 @@ public class Department implements Serializable {
     @Override
     public String toString() {
         String strOfLecturers = "";
-        if (getLecturers().size()==0) {
+        if (getLecturers().isEmpty()) {
             strOfLecturers = "has none";
         }
         else {
-            for ( int i=0;i<getLecturers().size();i++) {
-                if (getLecturers().get(i)!=null) {
-                    strOfLecturers += getLecturers().get(i).getLecturerName() + ",";
+            for (Lecturer lect : this.lecturers.values()) {
+                if (lect!=null) {
+                    strOfLecturers += lect.getLecturerName() + ",";
                 }
             }
         }
@@ -108,12 +107,11 @@ public class Department implements Serializable {
         if (this.lecturers.size() != other.getLecturers().size()) {
             return false;
         }
-        for (int i = 0; i < lecturers.size(); i++) {
-            if (lecturers.get(i)!=null&&!other.IsLecturerInDepartment(lecturers.get(i))) {
+        for (Lecturer lect : this.lecturers.values()) {
+            if (lect!=null &&!other.IsLecturerInDepartment(lect)) {
                 result = false;
             }
         }
         return result;
     }
 }
-
