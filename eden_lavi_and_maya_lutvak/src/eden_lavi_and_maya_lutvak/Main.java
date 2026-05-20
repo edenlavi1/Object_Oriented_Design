@@ -1,10 +1,11 @@
+//עדן לביא 216113621, מאיה לוטואק 328203112
 package eden_lavi_and_maya_lutvak;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.ObjectOutputStream;
 import java.util.Scanner;
-//אורי לוי ועדן לביא
+
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -44,6 +45,15 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the lecturer: ");
                         lecturerName = scanner.nextLine();
+                        while (college.IsLectureInCollege(lecturerName)) {
+                            System.out.println();
+                            System.out.println("This name is already taken, please choose another one. ");
+                            System.out.print("If you want to exit to the menu- enter 0. else enter name of lecturer: ");
+                            lecturerName = scanner.nextLine();
+                        }
+                        if (lecturerName.equals("0")) {
+                            break;
+                        }
                         System.out.print("Enter the id of the lecturer: ");
                         int lecturerId = scanner.nextInt();
                         scanner.nextLine();
@@ -82,6 +92,7 @@ public class Main {
                     }
                 }
                 if (success){
+                    System.out.println();
                     System.out.println("Lecturer " + lecturerName + " added to the college!");
                 }
             } else if (option.equals("2")) {
@@ -94,6 +105,15 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the committee: ");
                         committeeName = scanner.nextLine();
+                        while (college.IsCommitteeInCollege(committeeName)) {
+                            System.out.println();
+                            System.out.println("This name is already taken, please choose another one. ");
+                            System.out.print("If you want to exit to the menu- enter 0. else enter name of committee: ");
+                            committeeName = scanner.nextLine();
+                        }
+                        if (committeeName.equals("0")) {
+                            break;
+                        }
                         System.out.print("Enter the name of the head of the committee: ");
                         headName = scanner.nextLine();
                         System.out.print("Enter the committee's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
@@ -157,6 +177,7 @@ public class Main {
                     }
                 }
                 if (success) {
+                    System.out.println();
                     System.out.println("The lecturer " + lecturerName + " added to "+committeeName+" committee!");
                 }
 
@@ -228,6 +249,15 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the department: ");
                         departmentName = scanner.nextLine();
+                        while (college.IsDepartmentInCollege(departmentName)) {
+                            System.out.println();
+                            System.out.println("This name is already taken, please choose another one. ");
+                            System.out.print("If you want to exit to the menu- enter 0. else enter name of department: ");
+                            departmentName = scanner.nextLine();
+                        }
+                        if (departmentName.equals("0")) {
+                            break;
+                        }
                         System.out.print("Enter the number of students: ");
                         numberOfLecturers = scanner.nextInt();
                         scanner.nextLine();
