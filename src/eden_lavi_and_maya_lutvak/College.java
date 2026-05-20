@@ -1,3 +1,4 @@
+//עדן לביא 216113621, מאיה לוטואק 328203112
 package eden_lavi_and_maya_lutvak;
 
 import java.io.*;
@@ -73,7 +74,7 @@ public class College implements Serializable {
             scanner.nextLine();
             ArrayList<String> essays = new ArrayList<>();
             for (int i = 0; i < numberOfEssays; i++) {
-                System.out.print("Enter name of essay : ");
+                System.out.print("Enter the name of the "+(i+1)+" essay : ");
                 String essay = scanner.nextLine();
                 essays.add(essay);
             }
@@ -103,15 +104,22 @@ public class College implements Serializable {
             throw new CustomException("Lecturer already exists in this college.");
         }
     }
-
+    public boolean IsLectureInCollege(String lecturerName) throws CustomException {
+        for (Lecturer lecturer : getLecturersOfCollege()) {
+            if (lecturer.getLecturerName().equals(lecturerName)) {
+                return true;
+            }
+        }
+        return false;
+    }
     public void AddCommittee(Committee committee) throws CustomException {
         if (committee != null && committee.getHeadOfCommittee() != null) {
-            if (!IsCommitteeInCollege(committee) && CanBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee)) {
+            if (!IsCommitteeInCollege(committee.getCommitteeName()) && CanBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee)) {
                 ArrayList<Committee> committees= getCommitteesOfCollege();
                 committees.add(committee);
                 setCommitteesOfCollege(committees);
                 committee.getHeadOfCommittee().AddCommittee(committee);
-            } else if (IsCommitteeInCollege(committee)) {
+            } else if (IsCommitteeInCollege(committee.getCommitteeName())) {
                 throw new CustomException("Committee already exists in this college.");
             } else {
                 throw new CustomException("The head of committee does not meet the criteria.");
@@ -128,8 +136,17 @@ public class College implements Serializable {
         return getLecturersOfCollege().contains(lecturer);
     }
 
-    public boolean IsCommitteeInCollege(Committee committee) {
-        return  getCommitteesOfCollege().contains(committee);
+//    public boolean IsCommitteeInCollege(Committee committee) {
+//        return  getCommitteesOfCollege().contains(committee);
+//    }
+
+    public boolean IsCommitteeInCollege(String committeeName) throws CustomException {
+        for (Committee committee : getCommitteesOfCollege()) {
+            if (committee.getCommitteeName().equals(committeeName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean CanBeAHeadOfTheCommittee(Lecturer lecturer, Committee committee) {
@@ -241,6 +258,15 @@ public class College implements Serializable {
             return false;
         }
         return getDepartmentsOfCollege().contains(department);
+    }
+
+    public boolean IsDepartmentInCollege(String departmentName) throws CustomException {
+        for (Department department : getDepartmentsOfCollege()) {
+            if (department.getDepartmentName().equals(departmentName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public double GetAverageWageOfLecturersInCollege() {
