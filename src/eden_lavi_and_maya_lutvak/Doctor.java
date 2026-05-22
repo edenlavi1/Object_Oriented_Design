@@ -3,7 +3,7 @@ package eden_lavi_and_maya_lutvak;
 
 import java.io.Serializable;
 import java.util.HashSet;
-import java.util.Set;
+import java.util.Iterator;
 
 public class Doctor extends Lecturer implements Serializable {
     private HashSet<String> essays;
@@ -18,10 +18,10 @@ public class Doctor extends Lecturer implements Serializable {
     public void setEssays(HashSet<String> essays) {
         this.essays = essays;
     }
-    public int CountNumberOfEssays(){
+    public int countNumberOfEssays(){
         return getEssays().size();
     }
-    public boolean IsEssayInLecturer(String essayName){
+    public boolean isEssayInLecturer(String essayName){
         return getEssays().contains(essayName);
     }
     @Override
@@ -31,13 +31,14 @@ public class Doctor extends Lecturer implements Serializable {
             essays="has none";
         }
         else {
-            for (String essay : this.essays) {
-                essays+=essay+",";
+            Iterator<String> valueIterator = getEssays().iterator();
+            while(valueIterator.hasNext())
+            {
+                String ess = valueIterator.next();
+                essays+=ess+",";
             }
         }
         return super.toString()+"\n"
                 +"  Esaays: "+essays;
-
-
     }
 }

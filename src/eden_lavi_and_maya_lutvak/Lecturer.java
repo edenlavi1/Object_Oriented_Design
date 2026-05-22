@@ -1,9 +1,7 @@
 //עדן לביא 216113621, מאיה לוטואק 328203112
 package eden_lavi_and_maya_lutvak;
-
 import java.io.Serializable;
 import java.util.HashMap;
-
 public class Lecturer implements Serializable {
     private String lecturerName;
     private int lecturerId;
@@ -65,7 +63,7 @@ public class Lecturer implements Serializable {
         this.lecturerDepartment = lecturerDepartment;
     }
 
-    public boolean AddCommittee(Committee committee) {
+    public boolean addCommittee(Committee committee) {
         if (committee!=null) {
             HashMap<String,Committee> committees = getLecturerCommittees();
             committees.put(committee.getCommitteeName(),committee);
@@ -74,12 +72,12 @@ public class Lecturer implements Serializable {
         }
         return false;
     }
-    public void RemoveCommittee(Committee committee) {
+    public void removeCommittee(Committee committee) {
         HashMap<String,Committee> committees = getLecturerCommittees();
         committees.remove(committee.getCommitteeName());
         setLecturerCommittees(committees);
     }
-    public boolean IsCommitteeInLecturerCommittees(Committee committee) {
+    public boolean isCommitteeInLecturerCommittees(Committee committee) {
         if (committee==null){
             return false;
         }
@@ -121,17 +119,9 @@ public class Lecturer implements Serializable {
         if (lecturerDegree != lecturer.lecturerDegree) return false;
         if (degreeName.equals(lecturer.degreeName)) return false;
         if (lecturerWage != lecturer.lecturerWage) return false;
-        if (lecturerDepartment.equals(lecturer.lecturerDepartment)) return false;
-        boolean result=true;
-        if (this.lecturerCommittees.size() != lecturer.getLecturerCommittees().size()) {
-            return false;
-        }
-        for(Committee commit : this.lecturerCommittees.values())   {
-            if (!lecturer.IsCommitteeInLecturerCommittees(commit)) {
-                result=false;
-            }
-        }
-        return result;
+        if (!lecturerDepartment.equals(lecturer.lecturerDepartment)) return false;
+        if (this.lecturerCommittees.size() != lecturer.getLecturerCommittees().size()) return false;
+        return(this.lecturerCommittees.equals(lecturer.lecturerCommittees));
     }
 }
 enum DegreeLevel implements Serializable{
@@ -154,7 +144,7 @@ enum DegreeLevel implements Serializable{
         }
         return false;
     }
-    public static String IsValidInput(String input) throws CustomException {
+    public static String isValidInput(String input) throws CustomException {
         String normalized = input.toUpperCase().trim();
         for (DegreeLevel degreeLevel : DegreeLevel.values()) {
             if (degreeLevel.name().toUpperCase().trim().equals(input.toUpperCase().trim())) {
@@ -186,5 +176,4 @@ enum DegreeLevel implements Serializable{
                 throw new CustomException("\nYour input isn't a valid degree level, please choose another one: ");
         }
     }
-
 }

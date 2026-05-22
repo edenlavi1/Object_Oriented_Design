@@ -2,7 +2,6 @@
 package eden_lavi_and_maya_lutvak;
 import java.io.Serializable;
 import java.util.HashMap;
-
 public class Department implements Serializable {
     private String departmentName;
     private int numberOfStudents;
@@ -38,8 +37,8 @@ public class Department implements Serializable {
         this.lecturers = lecturers;
     }
 
-    public boolean AddLecturer(Lecturer lecturer) {
-        if (lecturer != null && !IsLecturerInDepartment(lecturer)) {
+    public boolean addLecturer(Lecturer lecturer) {
+        if (lecturer != null && !getLecturers().containsKey(lecturer.getLecturerName())) {
             HashMap<String,Lecturer> lecturers = getLecturers();
             lecturers.put(lecturer.getLecturerName(),lecturer);
             setLecturers(lecturers);
@@ -47,14 +46,7 @@ public class Department implements Serializable {
         }
         return false;
     }
-
-    public boolean IsLecturerInDepartment(Lecturer lecturer) {
-        if (lecturer == null) {
-            return false;
-        }
-        return getLecturers().containsKey(lecturer.getLecturerName());
-    }
-    public double GetAveregeWageOfLecturers() {
+    public double getAveregeWageOfLecturers() {
         double sum = 0;
         for (Lecturer lect : this.lecturers.values()) {
             if (lect != null) {
@@ -66,16 +58,16 @@ public class Department implements Serializable {
         }
         return 0;
     }
-    public int CountEssaysInDepartment() {
+    public int countEssaysInDepartment() {
         int count=0;
         for (Lecturer lect : this.lecturers.values()) {
             if (lect != null && lect.getLecturerDegree().getRank()>=3){
-                count+=((Doctor)lect).CountNumberOfEssays();
+                count+=((Doctor)lect).countNumberOfEssays();
             }
         }
         return count;
     }
-    public int CountNumberLecturer(){
+    public int countNumberLecturer(){
         return getLecturers().size();
     }
     @Override
@@ -108,9 +100,8 @@ public class Department implements Serializable {
             return false;
         }
         for (Lecturer lect : this.lecturers.values()) {
-            if (lect!=null &&!other.IsLecturerInDepartment(lect)) {
+            if (lect!=null &&!other.getLecturers().containsKey(lect.getLecturerName()))
                 result = false;
-            }
         }
         return result;
     }

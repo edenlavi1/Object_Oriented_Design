@@ -6,8 +6,8 @@ import java.util.Comparator;
 
 public class DepartmentCompareByEssays implements Comparator<Department>, Serializable {
     public int compare(Department d1, Department d2) {
-        int d1Essays=d1.CountEssaysInDepartment();
-        int d2Essays=d2.CountEssaysInDepartment();
+        int d1Essays=d1.countEssaysInDepartment();
+        int d2Essays=d2.countEssaysInDepartment();
         if (d1Essays>d2Essays){
             return 1;
         }

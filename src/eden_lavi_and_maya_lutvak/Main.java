@@ -45,7 +45,7 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the lecturer: ");
                         lecturerName = scanner.nextLine();
-                        while (college.IsLectureInCollege(lecturerName)) {
+                        while (college.getLecturersOfCollege().containsKey(lecturerName)) {
                             System.out.println();
                             System.out.println("This name is already taken, please choose another one. ");
                             System.out.print("If you want to exit to the menu- enter 0. else enter name of lecturer: ");
@@ -60,7 +60,7 @@ public class Main {
                         System.out.print("Enter the lecturer's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
                         while (true) {
                             try{
-                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.IsValidInput(scanner.nextLine());
+                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.isValidInput(scanner.nextLine());
                                 break;
 
                             }
@@ -75,7 +75,7 @@ public class Main {
                         System.out.print("Enter the lecturer's wage : ");
                         double wage = scanner.nextDouble();
                         scanner.nextLine();
-                        college.CreateLecturer(lecturerName,lecturerId,degreeLevel,degreeName,wage);
+                        college.createLecturer(lecturerName,lecturerId,degreeLevel,degreeName,wage);
                         success=true;
                         break;
                     }
@@ -105,7 +105,7 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the committee: ");
                         committeeName = scanner.nextLine();
-                        while (college.IsCommitteeInCollege(committeeName)) {
+                        while (college.getCommitteesOfCollege().containsKey(committeeName)) {
                             System.out.println();
                             System.out.println("This name is already taken, please choose another one. ");
                             System.out.print("If you want to exit to the menu- enter 0. else enter name of committee: ");
@@ -119,7 +119,7 @@ public class Main {
                         System.out.print("Enter the committee's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
                         while (true) {
                             try{
-                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.IsValidInput(scanner.nextLine());
+                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.isValidInput(scanner.nextLine());
                                 break;
 
                             }
@@ -131,7 +131,7 @@ public class Main {
                         eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
                         committee = new Committee(committeeName, college.getLecturersOfCollege().get(headName),degreeLevel);
                         System.out.println();
-                        college.AddCommittee(committee);
+                        college.addCommittee(committee);
                         success=true;
                         break;
                     }
@@ -160,7 +160,7 @@ public class Main {
                         lecturerName = scanner.nextLine();
                         System.out.print("Enter the name of the committee: ");
                         committeeName = scanner.nextLine();
-                        college.AddLecturerToCommittee(committeeName, lecturerName);
+                        college.addLecturerToCommittee(committeeName, lecturerName);
                         success = true;
                         break;
                     }
@@ -192,7 +192,7 @@ public class Main {
                         System.out.print("Enter the name of the Lecturer: ");
                         lecturerName = scanner.nextLine();
                         System.out.println();
-                        college.ReplaceHeadOfCommittee(committeeName, lecturerName);
+                        college.replaceHeadOfCommittee(committeeName, lecturerName);
                         success = true;
                         break;
                     }
@@ -221,7 +221,7 @@ public class Main {
                         lecturerName = scanner.nextLine();
                         System.out.print("Enter the name of the committee: ");
                         committeeName = scanner.nextLine();
-                        college.RemoveLecturerFromCommittee(committeeName, lecturerName);
+                        college.removeLecturerFromCommittee(committeeName, lecturerName);
                         success = true;
                         break;
                     }
@@ -249,7 +249,7 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the department: ");
                         departmentName = scanner.nextLine();
-                        while (college.IsDepartmentInCollege(departmentName)) {
+                        while (college.getDepartmentsOfCollege().containsKey(departmentName)) {
                             System.out.println();
                             System.out.println("This name is already taken, please choose another one. ");
                             System.out.print("If you want to exit to the menu- enter 0. else enter name of department: ");
@@ -262,7 +262,7 @@ public class Main {
                         numberOfLecturers = scanner.nextInt();
                         scanner.nextLine();
                         department = new Department(departmentName, numberOfLecturers);
-                        college.AddDepartment(department);
+                        college.addDepartment(department);
                         success = true;
                         break;
                     }
@@ -283,7 +283,7 @@ public class Main {
                 }
             } else if (option.equals("7")) {
                 System.out.print("The Average salaries of the college is: ");
-                System.out.println(college.GetAverageWageOfLecturersInCollege());
+                System.out.println(college.getAverageWageOfLecturersInCollege());
             } else if (option.equals("8")) {
                 String departmentName = "";
                 double averageSalary = 0;
@@ -292,7 +292,7 @@ public class Main {
                     try {
                         System.out.print("Enter the name of the department: ");
                         departmentName = scanner.nextLine();
-                        averageSalary = college.GetAverageWageOfLecturersInSpecificDepartment(departmentName);
+                        averageSalary = college.getAverageWageOfLecturersInSpecificDepartment(departmentName);
                         success = true;
                         break;
                     }
@@ -313,10 +313,10 @@ public class Main {
                 }
             }
             else if (option.equals("9")) {
-                college.PrintAllLecturers();
+                college.printAllLecturers();
             }
             else if (option.equals("10")) {
-                college.PrintAllCommittees();
+                college.printAllCommittees();
             } else if (option.equals("11")) {
                 String departmentName = "";
                 String lecturerName = "";
@@ -327,7 +327,7 @@ public class Main {
                         lecturerName = scanner.nextLine();
                         System.out.print("Enter the name of the Department: ");
                         departmentName = scanner.nextLine();
-                        college.AddLecturerToDepartment(departmentName, lecturerName);
+                        college.addLecturerToDepartment(departmentName, lecturerName);
                         success = true;
                         break;
                     }
@@ -354,7 +354,7 @@ public class Main {
                         System.out.println();
                         System.out.print("Enter the name of the second lecturer: ");
                         String secondLecturerName = scanner.nextLine();
-                        int CompareAnswer=college.CompareBetweenHigherLectures(firstLecturerName, secondLecturerName);
+                        int CompareAnswer=college.compareBetweenHigherLectures(firstLecturerName, secondLecturerName);
                         switch (CompareAnswer){
                             case 1:
                                 System.out.println("The first lecturer has more essays then the second lecturer.");
@@ -387,7 +387,7 @@ public class Main {
                         System.out.println();
                         System.out.print("Enter the name of the second department: ");
                         String secondDepartment = scanner.nextLine();
-                        String CompareAnswer = college.CompareBetweenDepartments(firstDepartment, secondDepartment);
+                        String CompareAnswer = college.compareBetweenDepartments(firstDepartment, secondDepartment);
                         System.out.println(CompareAnswer);
                         break;
                     } catch (CustomException e) {
@@ -407,7 +407,7 @@ public class Main {
                         System.out.print("Enter the name of the committee to clone: ");
                         String committeeName = scanner.nextLine();
                         System.out.println();
-                        college.CloneCommittee(committeeName);
+                        college.cloneCommittee(committeeName);
                         System.out.println("committee " + committeeName + " cloned.");
                         break;
                     } catch (CustomException e) {

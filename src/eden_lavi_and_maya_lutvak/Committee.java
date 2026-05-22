@@ -1,10 +1,8 @@
 //עדן לביא 216113621, מאיה לוטואק 328203112
-//meow meow
 package eden_lavi_and_maya_lutvak;
 
 import java.io.Serializable;
 import java.util.HashMap;
-
 public class Committee implements Serializable {
     private String CommitteeName;
     private HashMap<String,Lecturer> lecturers;
@@ -21,9 +19,8 @@ public class Committee implements Serializable {
         this.CommitteeName = committee.CommitteeName+"-new";
         this.headOfCommittee = committee.headOfCommittee;
         this.lecturers = new HashMap<String,Lecturer>();
-        for (int i = 0; i < committee.getLecturers().size(); i++) {
-            AddLecturer(committee.getLecturers().get(i));
-        }
+        for(Lecturer lect : committee.getLecturers().values())
+            addLecturer(lect);
     }
     public DegreeLevel getCommitteeDegreeLevel(){
         return this.CommitteeDegreeLevel;
@@ -50,9 +47,9 @@ public class Committee implements Serializable {
         this.headOfCommittee = headOfCommittee;
     }
 
-    public boolean AddLecturer(Lecturer lecturer) {
+    public boolean addLecturer(Lecturer lecturer) {
         if (lecturer!=null) {
-            if (!IsLecturerInCommittee(lecturer) && lecturer!=headOfCommittee) {
+            if (!isLecturerInCommittee(lecturer) && lecturer!=headOfCommittee) {
                 HashMap<String,Lecturer> lecturers=getLecturers();
                 lecturers.put(lecturer.getLecturerName(),lecturer);
                 setLecturers(lecturers);
@@ -61,15 +58,15 @@ public class Committee implements Serializable {
         }
         return false;
     }
-    public boolean IsLecturerInCommittee(Lecturer lecturer) {
+    public boolean isLecturerInCommittee(Lecturer lecturer) {
         if (lecturer ==null) {
             return false;
         }
         return  getLecturers().containsKey(lecturer.getLecturerName());
     }
-    public boolean RemoveLecturer(Lecturer lecturer) {
-        if(IsLecturerInCommittee(lecturer)){
-            lecturer.RemoveCommittee(this);
+    public boolean removeLecturer(Lecturer lecturer) {
+        if(isLecturerInCommittee(lecturer)){
+            lecturer.removeCommittee(this);
             HashMap<String,Lecturer> lecturers=getLecturers();
             lecturers.remove(lecturer.getLecturerName());
             setLecturers(lecturers);
@@ -105,7 +102,7 @@ public class Committee implements Serializable {
             return false;
         }
         for(Lecturer lect : this.lecturers.values()) {
-            if (!other.IsLecturerInCommittee(lect)){
+            if (!other.isLecturerInCommittee(lect)){
                 return false;
             }
         }
@@ -114,5 +111,4 @@ public class Committee implements Serializable {
         }
         return true;
     }
-
 }
