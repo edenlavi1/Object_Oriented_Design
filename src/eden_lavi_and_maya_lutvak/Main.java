@@ -58,16 +58,25 @@ public class Main {
                         int lecturerId = scanner.nextInt();
                         scanner.nextLine();
                         System.out.print("Enter the lecturer's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
+                        String degree = scanner.nextLine();
                         while (true) {
                             try{
-                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.isValidInput(scanner.nextLine());
+                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.isValidInput(degree);
                                 break;
 
                             }
                             catch(CustomException e) {
                                 System.out.println(e.getMessage());
+                                System.out.println("**If you want to exit to the menu- enter 0. else enter the degree.**");
                                 System.out.print("Enter the lecturer's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
+                                degree = scanner.nextLine();
+                                if (degree.equals("0")) {
+                                    break;
+                                }
                             }
+                        }
+                        if (degree.equals("0")) {
+                            break;
                         }
                         eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
                         System.out.print("Enter the lecturer's degree name : ");
@@ -313,10 +322,45 @@ public class Main {
                 }
             }
             else if (option.equals("9")) {
-                college.printAllLecturers();
+                System.out.println("Select the desired sort you would like to display:");
+                System.out.println(" 1- Name of lecturer\n 2 - ID of lecturer\n 3- Degree of lecturer\n 4- Name of degree \n 5- Wage of lecturer");
+                System.out.print("Enter here: ");
+                int choice = scanner.nextInt();
+                System.out.println();
+                while (!(choice <= 5 && choice >= 1)) {
+                    System.out.println("Input invalid! Please choose again.");
+                    System.out.println(" 1- Name of lecturer\n 2 - ID of lecturer\n 3- Degree of lecturer\n 4- Name of degree \n 5- Wage of lecturer");
+                    System.out.println("**If you want to exit to the menu- enter 0**");
+                    System.out.print("Enter here: ");
+                    choice = scanner.nextInt();
+                    System.out.println();
+                    if (choice == 0)
+                        break;
+                }
+                if (choice != 0) {
+                    college.printAllLecturers(choice);
+                }
             }
             else if (option.equals("10")) {
-                college.printAllCommittees();
+                System.out.println("Select the desired sort you would like to display:");
+                System.out.println(" 1- Name of committee\n 2- Name of head of committee\n 3- The degree level of the committee");
+                System.out.print("Enter here: ");
+                int choiceToSortBy = scanner.nextInt();
+                System.out.println();
+                while (!(choiceToSortBy <= 3 && choiceToSortBy >= 1)) {
+                    System.out.println("Input invalid! Please choose again.");
+                    System.out.println(" 1- Name of committee\n 2- Name of head of committee\n 3- The degree level of the committee");
+                    System.out.println("**If you want to exit to the menu- enter 0**");
+                    System.out.print("Enter here: ");
+                    choiceToSortBy = scanner.nextInt();
+                    System.out.println();
+                    if (choiceToSortBy == 0)
+                        break;
+                }
+                if (choiceToSortBy != 0) {
+                    college.printAllCommittees(choiceToSortBy);
+                }
+
             } else if (option.equals("11")) {
                 String departmentName = "";
                 String lecturerName = "";

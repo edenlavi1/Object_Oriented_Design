@@ -233,79 +233,46 @@ public class College implements Serializable {
 
     }
 
-    public void printAllLecturers() {
-        Scanner input = new Scanner(System.in);
+    public void printAllLecturers(int choice) {
         Comparator<Lecturer> chosenSort;
-        Comparator<Department> chosenSortDep;
         System.out.println("////////////////////////////////////////////////////");
         if (getLecturersOfCollege().isEmpty()) {
             System.out.println("No lecturers in this college.");
             System.out.println();
-            System.out.println("////////////////////////////////////////////////////");
-            return;
         }
-        System.out.println("Choose by what you would like to display:");
-        System.out.println("1- Name \n 2 - id \n 3- degree \n 4- nameOfDegree \n 5- wage");
-        System.out.println("To leave write '0'");
-        int choice = input.nextInt();
-        if (choice == 0)
-            return;
-        if (!(choice <= 5 && choice >= 1)) {
-            while (!(choice <= 5 && choice >= 1)) {
-                System.out.println("Input invalid, write a new choice or '0' to leave");
-                choice = input.nextInt();
-                if (choice == 0)
-                    return;
+        else{
+            System.out.println("The details of the Lecturers in the college:");
+            chosenSort = byWhatToSortLecturer(choice);
+            TreeSet<Lecturer> sortedSet = new TreeSet<>(chosenSort);
+            sortedSet.addAll(getLecturersOfCollege().values());
+            Iterator<Lecturer> valueIterator = sortedSet.iterator();
+            while (valueIterator.hasNext()) {
+                Lecturer lec = valueIterator.next();
+                System.out.println(lec);
             }
-        }
-        System.out.println("The details of the Lecturers in the college:");
-        chosenSort = byWhatToSortLecturer(choice);
-        TreeSet<Lecturer> sortedSet = new TreeSet<>(chosenSort);
-        sortedSet.addAll(getLecturersOfCollege().values());
-        Iterator<Lecturer> valueIterator = sortedSet.iterator();
-        while (valueIterator.hasNext()) {
-            Lecturer lec = valueIterator.next();
-            System.out.println(lec);
         }
         System.out.println("////////////////////////////////////////////////////");
     }
 
-    public void printAllCommittees() {
-        Scanner input = new Scanner(System.in);
+    public void printAllCommittees(int choiceToSortBy) {
         Comparator<Committee> chosenSortCommit;
         System.out.println("////////////////////////////////////////////////////");
-        System.out.println("The details of the Committees in the college:");
         if (getCommitteesOfCollege().isEmpty()) {
             System.out.println("No committees in this college.");
-            System.out.println("////////////////////////////////////////////////////");
-            return;
+            System.out.println();
         }
-        System.out.println("Choose by what parameter to print:");
-        System.out.println(" \n 1- name, \n 2- name of head of committee, \n 3- minimum degree to join committee");
-        System.out.println("To leave write '0'");
-         int choiceToSortBy = input.nextInt();
-         if(choiceToSortBy == 0)
-             return;
-         if(!(choiceToSortBy >= 1 && choiceToSortBy<=3))
-         {
-             while(!(choiceToSortBy >= 1 && choiceToSortBy<=3))
-             {
-                 System.out.println("Invalid input, choose again by one of those options:");
-                 System.out.println(" \n 1- name, \n 2- name of head of committee, \n 3- minimum degree to join committee");
-                 System.out.println("To leave write '0'");
-                 choiceToSortBy = input.nextInt();
-                 if(choiceToSortBy ==0)
-                     return;
-             }
-         }
-        chosenSortCommit = byWhatToSortCommit(choiceToSortBy);
-        TreeSet<Committee> sortedSet = new TreeSet<>(chosenSortCommit);
-        sortedSet.addAll(getCommitteesOfCollege().values());
-        Iterator<Committee> valueIterator = sortedSet.iterator();
-        while (valueIterator.hasNext()) {
-            Committee commit = valueIterator.next();
-            System.out.println(commit);
+        else {
+            System.out.println("The details of the Committees in the college:");
+            chosenSortCommit = byWhatToSortCommit(choiceToSortBy);
+            TreeSet<Committee> sortedSet = new TreeSet<>(chosenSortCommit);
+            sortedSet.addAll(getCommitteesOfCollege().values());
+            Iterator<Committee> valueIterator = sortedSet.iterator();
+            while (valueIterator.hasNext()) {
+                Committee commit = valueIterator.next();
+                System.out.println(commit);
+            }
         }
+        System.out.println("////////////////////////////////////////////////////");
     }
 
     public void replaceHeadOfCommittee(String committeeName, String lecturerName) throws CustomException {

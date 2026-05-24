@@ -107,7 +107,8 @@ public class Lecturer implements Serializable {
                 "  Degree Name  : " + degreeName + "\n" +
                 "  Wage         : $" + lecturerWage+"\n"+
                 "  Lecturer Department : " + departmentName + "\n"+
-                "  Lecturer Committees : " + strCommittes;
+                "  Lecturer Committees : " + strCommittes +
+                "\n";
     }
     @Override
     public boolean equals(Object obj) {
