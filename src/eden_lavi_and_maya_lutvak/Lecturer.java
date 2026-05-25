@@ -1,6 +1,7 @@
 //עדן לביא 216113621, מאיה לוטואק 328203112
 package eden_lavi_and_maya_lutvak;
 import java.io.Serializable;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.TreeSet;
@@ -85,11 +86,12 @@ public class Lecturer implements Serializable {
             strCommittes = "has none";
         }
         else {
-            TreeSet<Committee> allCommitteesLectuerIn = new TreeSet<>(getLecturerCommittees().values());
+            TreeSet<Committee> allCommitteesLectuerIn = new TreeSet<>(Comparator.comparing(Committee::getCommitteeName));
+            allCommitteesLectuerIn.addAll(getLecturerCommittees().values());
             Iterator<Committee> lecturerValIter = allCommitteesLectuerIn.iterator();
             while (lecturerValIter.hasNext()) {
                 Committee commit = lecturerValIter.next();
-                System.out.println(commit.getCommitteeName() + ',');
+                strCommittes += commit.getCommitteeName() + ',';
             }
         }
         String departmentName="";
@@ -106,8 +108,7 @@ public class Lecturer implements Serializable {
                 "  Degree Name  : " + degreeName + "\n" +
                 "  Wage         : $" + lecturerWage+"\n"+
                 "  Lecturer Department : " + departmentName + "\n"+
-                "  Lecturer Committees : " + strCommittes +
-                "\n";
+                "  Lecturer Committees : " + strCommittes ;
     }
     @Override
     public boolean equals(Object obj) {

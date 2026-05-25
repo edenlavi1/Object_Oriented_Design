@@ -2,6 +2,7 @@
 package eden_lavi_and_maya_lutvak;
 
 import java.io.Serializable;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.TreeSet;
@@ -83,12 +84,13 @@ public class Committee implements Serializable {
             strOfLecturers = "has none";
         }
         else {
-            TreeSet<Lecturer> allLectuersIn = new TreeSet<>(getLecturers().values());
+            TreeSet<Lecturer> allLectuersIn = new TreeSet<>(Comparator.comparing(Lecturer::getLecturerName));
+            allLectuersIn.addAll(getLecturers().values());
             Iterator<Lecturer> lecturerValIter = allLectuersIn.iterator();
             while(lecturerValIter.hasNext())
             {
                     Lecturer lect = lecturerValIter.next();
-                    System.out.println(lect.getLecturerName());
+                strOfLecturers += lect.getLecturerName();
             }
         }
         return "Committee Details:\n" +

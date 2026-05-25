@@ -482,6 +482,7 @@ public class Main {
             FileOutputStream fos = new FileOutputStream(file);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(college);
+            oos.close();
         }
         catch (Exception e){
             System.out.println("Error not found");

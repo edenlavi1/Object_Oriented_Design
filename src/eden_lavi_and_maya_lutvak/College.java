@@ -215,6 +215,9 @@ public class College implements Serializable {
             chosenSort = (p1, p2) -> Double.compare(p1.getLecturerWage(), p2.getLecturerWage());
         else
             chosenSort = null;
+        if (choice != 1) {
+            chosenSort = chosenSort.thenComparing(p -> p.getLecturerName());
+        }
         return chosenSort;
     }
 
@@ -229,6 +232,9 @@ public class College implements Serializable {
             chosenSort = (p1, p2) -> Integer.compare(p1.getCommitteeDegreeLevel().getRank(), p2.getCommitteeDegreeLevel().getRank());
         else
             chosenSort = null;
+        if (choiceCommit != 1) {
+            chosenSort = chosenSort.thenComparing(p -> p.getCommitteeName());
+        }
         return chosenSort;
 
     }
@@ -249,6 +255,7 @@ public class College implements Serializable {
             while (valueIterator.hasNext()) {
                 Lecturer lec = valueIterator.next();
                 System.out.println(lec);
+                System.out.println();
             }
         }
         System.out.println("////////////////////////////////////////////////////");
@@ -270,6 +277,7 @@ public class College implements Serializable {
             while (valueIterator.hasNext()) {
                 Committee commit = valueIterator.next();
                 System.out.println(commit);
+                System.out.println();
             }
         }
         System.out.println("////////////////////////////////////////////////////");
