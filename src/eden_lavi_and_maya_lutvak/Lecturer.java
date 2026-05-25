@@ -2,6 +2,8 @@
 package eden_lavi_and_maya_lutvak;
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.TreeSet;
 public class Lecturer implements Serializable {
     private String lecturerName;
     private int lecturerId;
@@ -77,20 +79,17 @@ public class Lecturer implements Serializable {
         committees.remove(committee.getCommitteeName());
         setLecturerCommittees(committees);
     }
-    public boolean isCommitteeInLecturerCommittees(Committee committee) {
-        if (committee==null){
-            return false;
-        }
-        return getLecturerCommittees().containsKey(committee.getCommitteeName());
-    }
     public String toString() {
         String strCommittes="";
         if (getLecturerCommittees().isEmpty()) {
             strCommittes = "has none";
         }
         else {
-            for(Committee commit : getLecturerCommittees().values()){
-                strCommittes += commit.getCommitteeName() + ",";
+            TreeSet<Committee> allCommitteesLectuerIn = new TreeSet<>(getLecturerCommittees().values());
+            Iterator<Committee> lecturerValIter = allCommitteesLectuerIn.iterator();
+            while (lecturerValIter.hasNext()) {
+                Committee commit = lecturerValIter.next();
+                System.out.println(commit.getCommitteeName() + ',');
             }
         }
         String departmentName="";

@@ -3,6 +3,9 @@ package eden_lavi_and_maya_lutvak;
 
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.TreeSet;
+
 public class Committee implements Serializable {
     private String CommitteeName;
     private HashMap<String,Lecturer> lecturers;
@@ -80,10 +83,12 @@ public class Committee implements Serializable {
             strOfLecturers = "has none";
         }
         else {
-            for (Lecturer lect : this.lecturers.values()) {
-                if (lect !=null) {
-                    strOfLecturers += lect.getLecturerName() + ",";
-                }
+            TreeSet<Lecturer> allLectuersIn = new TreeSet<>(getLecturers().values());
+            Iterator<Lecturer> lecturerValIter = allLectuersIn.iterator();
+            while(lecturerValIter.hasNext())
+            {
+                    Lecturer lect = lecturerValIter.next();
+                    System.out.println(lect.getLecturerName());
             }
         }
         return "Committee Details:\n" +
