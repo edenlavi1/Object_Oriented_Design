@@ -9,22 +9,23 @@ import java.util.TreeSet;
 
 public class Committee implements Serializable {
     private String CommitteeName;
-    private HashMap<String,Lecturer> lecturers;
-    private Lecturer headOfCommittee;
+    private HashMap<String,CommitteeMember> members;
+    private CommitteeMember headOfCommittee;
+    private static int HOC_rank = 3; //head of committee minimum rank
     private DegreeLevel CommitteeDegreeLevel;
 
-    public Committee(String CommitteeName,Lecturer headOfCommittee,DegreeLevel committeeDegreeLevel) {
+    public Committee(String CommitteeName,CommitteeMember headOfCommittee,DegreeLevel committeeDegreeLevel) {
         this.CommitteeName = CommitteeName;
-        this.lecturers = new HashMap<String,Lecturer>();
+        this.members = new HashMap<String,CommitteeMember>();
         this.headOfCommittee = headOfCommittee;
         this.CommitteeDegreeLevel = committeeDegreeLevel;
     }
     public Committee(Committee committee) {
         this.CommitteeName = committee.CommitteeName+"-new";
         this.headOfCommittee = committee.headOfCommittee;
-        this.lecturers = new HashMap<String,Lecturer>();
-        for(Lecturer lect : committee.getLecturers().values())
-            addLecturer(lect);
+        this.members = new HashMap<String,CommitteeMember>();
+        for(CommitteeMember member : committee.getMembers().values())
+            addMember(member);
     }
     public DegreeLevel getCommitteeDegreeLevel(){
         return this.CommitteeDegreeLevel;
@@ -38,64 +39,67 @@ public class Committee implements Serializable {
     public void setCommitteeName(String committeeName) {
         this.CommitteeName = committeeName;
     }
-    public HashMap<String,Lecturer> getLecturers() {
-        return this.lecturers;
+    public HashMap<String,CommitteeMember> getMembers() {
+        return this.members;
     }
-    public void setLecturers(HashMap<String,Lecturer> lecturers) {
-        this.lecturers = lecturers;
+    public void setMembers(HashMap<String,CommitteeMember> members) {
+        this.members = members;
     }
-    public Lecturer getHeadOfCommittee() {
+    public CommitteeMember getHeadOfCommittee() {
         return this.headOfCommittee;
     }
-    public void setHeadOfCommittee(Lecturer headOfCommittee) {
+    public void setHeadOfCommittee(CommitteeMember headOfCommittee) {
         this.headOfCommittee = headOfCommittee;
     }
 
-    public boolean addLecturer(Lecturer lecturer) {
-        if (lecturer!=null) {
-            if (!isLecturerInCommittee(lecturer) && lecturer!=headOfCommittee) {
-                HashMap<String,Lecturer> lecturers=getLecturers();
-                lecturers.put(lecturer.getLecturerName(),lecturer);
-                setLecturers(lecturers);
+    public boolean addMember(CommitteeMember member) {
+        if (member!=null) {
+            if (!isMemberInCommittee(member) && member!=headOfCommittee) {
+                HashMap<String,CommitteeMember> members1=getMembers();
+                members1.put(member.getName(),member);
+                setMembers(members1);
                 return true;
             }
         }
         return false;
     }
-    public boolean isLecturerInCommittee(Lecturer lecturer) {
-        if (lecturer ==null) {
+    public boolean isMemberInCommittee(CommitteeMember member) {
+        if (member ==null) {
             return false;
         }
-        return  getLecturers().containsKey(lecturer.getLecturerName());
+        return  getMembers().containsKey(member.getName());
     }
-    public boolean removeLecturer(Lecturer lecturer) {
-        if(isLecturerInCommittee(lecturer)){
-            lecturer.removeCommittee(this);
-            HashMap<String,Lecturer> lecturers=getLecturers();
-            lecturers.remove(lecturer.getLecturerName());
-            setLecturers(lecturers);
+    public boolean removeMember(CommitteeMember member) {
+        if(isMemberInCommittee(member)){
+            member.removeCommittee(this);
+            HashMap<String,CommitteeMember> members1=getMembers();
+            members1.remove(member.getName());
+            setMembers(members1);
             return true;
         }
         return false;
     }
+    public int HeadOfCommitteeRankCheck() {
+        return HOC_rank;
+    }
     public String toString() {
-        String strOfLecturers = "";
-        if (getLecturers().isEmpty()) {
-            strOfLecturers = "has none";
+        String strOfMembers = "";
+        if (getMembers().isEmpty()) {
+            strOfMembers = "has none";
         }
         else {
-            TreeSet<Lecturer> allLectuersIn = new TreeSet<>(Comparator.comparing(Lecturer::getLecturerName));
-            allLectuersIn.addAll(getLecturers().values());
-            Iterator<Lecturer> lecturerValIter = allLectuersIn.iterator();
-            while(lecturerValIter.hasNext())
+            TreeSet<CommitteeMember> allMembersIn = new TreeSet<>(Comparator.comparing(CommitteeMember::getName));
+            allMembersIn.addAll(getMembers().values());
+            Iterator<CommitteeMember> memberValIter = allMembersIn.iterator();
+            while(memberValIter.hasNext())
             {
-                    Lecturer lect = lecturerValIter.next();
-                strOfLecturers += lect.getLecturerName();
+                CommitteeMember memb = memberValIter.next();
+                strOfMembers += memb.getName();
             }
         }
         return "Committee Details:\n" +
                 "  Name         : " + CommitteeName + "\n" +
-                "  Lecturers in the committee: " + strOfLecturers + "\n" +
+                "  Members in the committee: " + strOfMembers + "\n" +
                 "  Committee Level : " + CommitteeDegreeLevel.name() + "\n" +
                 "  Head of Committee Details   : " +"\n"
                 +headOfCommittee.toString();
@@ -105,11 +109,11 @@ public class Committee implements Serializable {
         if (this == obj) return true; // Same reference
         if (obj == null || getClass() != obj.getClass()) return false;
         Committee other = (Committee) obj;
-        if (this.lecturers.size() != other.getLecturers().size()) {
+        if (this.members.size() != other.getMembers().size()) {
             return false;
         }
-        for(Lecturer lect : this.lecturers.values()) {
-            if (!other.isLecturerInCommittee(lect)){
+        for(CommitteeMember memb : this.members.values()) {
+            if (!other.isMemberInCommittee(memb)){
                 return false;
             }
         }

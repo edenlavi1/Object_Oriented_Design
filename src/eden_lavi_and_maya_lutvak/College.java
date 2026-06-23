@@ -64,47 +64,48 @@ public class College implements Serializable {
         College college = new College(collegeName);
         return college;
     }
-
-    public void createLecturer(String lecturerName, int lectuereId, DegreeLevel degreeLevel, String degreeName, double wage) throws CustomException {
-        Scanner scanner = new Scanner(System.in);
-        Lecturer lecturer = null;
-        if (degreeLevel.name().equals("DOCTOR") || degreeLevel.name().equals("PROFESSOR")) {
-            System.out.print("Enter number of essays : ");
-            int numberOfEssays = scanner.nextInt();
-            scanner.nextLine();
-            HashSet<String> essays = new HashSet<>();
-            for (int i = 0; i < numberOfEssays; i++) {
-                System.out.print("Enter the name of the " + (i + 1) + " essay : ");
-                String essay = scanner.nextLine();
-                essays.add(essay);
-            }
-            if (degreeLevel.name().equals("PROFESSOR")) {
-                System.out.print("Enter the name of the college that gave the degree : ");
-                String collegeName = scanner.nextLine();
-                lecturer = new Professor(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
-            } else {
-                lecturer = new Doctor(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays);
-            }
-        } else {
-            lecturer = new Lecturer(lecturerName, lectuereId, degreeLevel, degreeName, wage);
-        }
+    public void createLecturer(String lecturerName, int lectuereId, DegreeLevel degreeLevel, String degreeName, double wage, HashSet<String> essays, String collegeName) throws CustomException {
+        Lecturer lecturer = Lecturer.create(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
         try {
             addLecturer(lecturer);
         } catch (Exception e) {
             throw new CustomException(e.getMessage());
         }
     }
+//    public void createLecturer(String lecturerName, int lectuereId, DegreeLevel degreeLevel, String degreeName, double wage, HashSet<String> essays, String collegeName) throws CustomException {
+//        Lecturer lecturer = null;
+//        if (degreeLevel.getRank() >= 3) {
+//            if (degreeLevel.name().equals("PROFESSOR"))
+//                lecturer = new Professor(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
+//            else
+//                lecturer = new Doctor(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays);
+//        }
+//        else
+//            lecturer = new Lecturer(lecturerName, lectuereId, degreeLevel, degreeName, wage);
+//        try {
+//            addLecturer(lecturer);
+//        } catch (Exception e) {
+//            throw new CustomException(e.getMessage());
+//        }
+//    }
 
     public void addLecturer(Lecturer lecturer) throws CustomException {
-        if (lecturer != null && !getLecturersOfCollege().containsKey(lecturer.getLecturerName())) {
+        if (lecturer != null && !getLecturersOfCollege().containsKey(lecturer.getName())) {
             HashMap<String, Lecturer> lecturers = getLecturersOfCollege();
-            lecturers.put(lecturer.getLecturerName(), lecturer);
+            lecturers.put(lecturer.getName(), lecturer);
             setLecturersOfCollege(lecturers);
-        } else if (getLecturersOfCollege().containsKey(lecturer.getLecturerName())) {
+        } else if (getLecturersOfCollege().containsKey(lecturer.getName())) {
             throw new CustomException("Lecturer already exists in this college.");
         }
     }
-
+    public Committee createCommittee(String committeeName, String headName, DegreeLevel degreeLevel) throws CustomException {
+        Lecturer head = getLecturersOfCollege().get(headName);
+        if (head == null) {
+            throw new CustomException("The head of committee does not exist in this college.");
+        }
+        Committee committee = new Committee(committeeName, head, degreeLevel);
+        return committee;
+    }
     public void addCommittee(Committee committee) throws CustomException {
         if (committee != null && committee.getHeadOfCommittee() != null) {
             if (!getCommitteesOfCollege().containsKey(committee.getCommitteeName()) && canBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee)) {
@@ -122,9 +123,9 @@ public class College implements Serializable {
         }
     }
 
-    public boolean canBeAHeadOfTheCommittee(Lecturer lecturer, Committee committee) {
-        if (lecturer.getLecturerDegree().HeadOfCommitteeRankCheck()) {
-            return !committee.getLecturers().containsKey(lecturer.getLecturerName());
+    public boolean canBeAHeadOfTheCommittee(CommitteeMember member, Committee committee) {
+        if (member.getDegreeLevel().getRank()>=committee.HeadOfCommitteeRankCheck()) {
+            return !committee.getMembers().containsKey(member.getName());
         }
         return false;
     }
@@ -136,9 +137,9 @@ public class College implements Serializable {
             throw new CustomException("The committee does not exist in this college.");
         Lecturer foundLecturer = getLecturersOfCollege().get(lecturerName);
         Committee foundCommitte = getCommitteesOfCollege().get(committeeName);
-        if (!foundLecturer.getLecturerDegree().name().equals(foundCommitte.getCommitteeDegreeLevel().name()))
+        if (!foundLecturer.getDegreeLevel().name().equals(foundCommitte.getCommitteeDegreeLevel().name()))
             throw new CustomException("The lecturer degree doesn't match the committee degree level.");
-        if (!foundCommitte.addLecturer(foundLecturer))
+        if (!foundCommitte.addMember(foundLecturer))
             throw new CustomException("The lecturer already exists in this committee or is head of it.");
         foundLecturer.addCommittee(foundCommitte);
     }
@@ -147,9 +148,9 @@ public class College implements Serializable {
         if (getCommitteesOfCollege().containsKey(committeeName)) {
             if (!getLecturersOfCollege().containsKey(lecturerName))
                 throw new CustomException("The lecturer does not exist in this college.");
-            if (getCommitteesOfCollege().get(committeeName).getHeadOfCommittee().getLecturerName().equals(lecturerName) || !getCommitteesOfCollege().get(committeeName).getLecturers().containsKey(lecturerName))
+            if (getCommitteesOfCollege().get(committeeName).getHeadOfCommittee().getName().equals(lecturerName) || !getCommitteesOfCollege().get(committeeName).getMembers().containsKey(lecturerName))
                 throw new CustomException("The lecturer does not exist in this committee or he is head of it.");
-            getCommitteesOfCollege().get(committeeName).removeLecturer(getLecturersOfCollege().get(lecturerName));
+            getCommitteesOfCollege().get(committeeName).removeMember(getLecturersOfCollege().get(lecturerName));
         } else
             throw new CustomException("The committee does not exist in this college.");
     }
@@ -162,7 +163,7 @@ public class College implements Serializable {
         Department foundDepartment = getDepartmentsOfCollege().get(departmentName);
         if (foundDepartment == null)
             throw new CustomException("The department does not exist in this college.");
-        if (!foundDepartment.addLecturer(foundLecturer))
+        if (!foundDepartment.addMember(foundLecturer))
             throw new CustomException("The lecturer already exists in this department.");
         foundLecturer.setLecturerDepartment(foundDepartment);
     }
@@ -183,7 +184,7 @@ public class College implements Serializable {
         double sum = 0;
         for (Lecturer lect : getLecturersOfCollege().values()) {
             if (lect != null) {
-                sum += lect.getLecturerWage();
+                sum += lect.getWage();
             }
         }
         if (!getLecturersOfCollege().isEmpty()) {
@@ -195,92 +196,93 @@ public class College implements Serializable {
     public double getAverageWageOfLecturersInSpecificDepartment(String DepartmentName) throws CustomException {
         for (Department dep : getDepartmentsOfCollege().values()) {
             if (dep != null && dep.getDepartmentName().equals(DepartmentName)) {
-                return dep.getAveregeWageOfLecturers();
+                return dep.getAveregeWageOfMembers();
             }
         }
         throw new CustomException("The department does not exist in this college.");
     }
 
-    public Comparator<Lecturer> byWhatToSortLecturer(int choice) {
+//    public Comparator<Lecturer> byWhatToSortLecturer(int choice) {
+//        Comparator<Lecturer> chosenSort;
+//        if (choice == 1)
+//            chosenSort = (p1, p2) -> p1.getName().compareTo(p2.getName());
+//        else if (choice == 2)
+//            chosenSort = (p1, p2) -> Integer.compare(p1.getLecturerId(), p2.getLecturerId());
+//        else if (choice == 3)
+//            chosenSort = (p1, p2) -> Integer.compare(p1.getDegreeLevel().getRank(), p2.getDegreeLevel().getRank());
+//        else if (choice == 4)
+//            chosenSort = (p1, p2) -> p1.getDegreeName().compareTo(p2.getDegreeName());
+//        else if (choice == 5)
+//            chosenSort = (p1, p2) -> Double.compare(p1.getWage(), p2.getWage());
+//        else
+//            chosenSort = null;
+//        if (choice != 1) {
+//            chosenSort = chosenSort.thenComparing(p -> p.getName());
+//        }
+//        return chosenSort;
+//    }
+//
+//
+//    public Comparator<Committee> byWhatToSortCommit(int choiceCommit) {
+//        Comparator<Committee> chosenSort;
+//        if (choiceCommit == 1)
+//            chosenSort = (p1, p2) -> p1.getCommitteeName().compareTo(p2.getCommitteeName());
+//        else if(choiceCommit == 2)
+//            chosenSort = (p1,p2) -> p1.getHeadOfCommittee().getName().compareTo(p2.getHeadOfCommittee().getName());
+//        else if (choiceCommit == 3)
+//            chosenSort = (p1, p2) -> Integer.compare(p1.getCommitteeDegreeLevel().getRank(), p2.getCommitteeDegreeLevel().getRank());
+//        else
+//            chosenSort = null;
+//        if (choiceCommit != 1) {
+//            chosenSort = chosenSort.thenComparing(p -> p.getCommitteeName());
+//        }
+//        return chosenSort;
+//
+//    }
+
+    public String printAllLecturers(int choice){
         Comparator<Lecturer> chosenSort;
-        if (choice == 1)
-            chosenSort = (p1, p2) -> p1.getLecturerName().compareTo(p2.getLecturerName());
-        else if (choice == 2)
-            chosenSort = (p1, p2) -> Integer.compare(p1.getLecturerId(), p2.getLecturerId());
-        else if (choice == 3)
-            chosenSort = (p1, p2) -> Integer.compare(p1.getLecturerDegree().getRank(), p2.getLecturerDegree().getRank());
-        else if (choice == 4)
-            chosenSort = (p1, p2) -> p1.getDegreeName().compareTo(p2.getDegreeName());
-        else if (choice == 5)
-            chosenSort = (p1, p2) -> Double.compare(p1.getLecturerWage(), p2.getLecturerWage());
-        else
-            chosenSort = null;
-        if (choice != 1) {
-            chosenSort = chosenSort.thenComparing(p -> p.getLecturerName());
-        }
-        return chosenSort;
-    }
-
-
-    public Comparator<Committee> byWhatToSortCommit(int choiceCommit) {
-        Comparator<Committee> chosenSort;
-        if (choiceCommit == 1)
-            chosenSort = (p1, p2) -> p1.getCommitteeName().compareTo(p2.getCommitteeName());
-        else if(choiceCommit == 2)
-            chosenSort = (p1,p2) -> p1.getHeadOfCommittee().getLecturerName().compareTo(p2.getHeadOfCommittee().getLecturerName());
-        else if (choiceCommit == 3)
-            chosenSort = (p1, p2) -> Integer.compare(p1.getCommitteeDegreeLevel().getRank(), p2.getCommitteeDegreeLevel().getRank());
-        else
-            chosenSort = null;
-        if (choiceCommit != 1) {
-            chosenSort = chosenSort.thenComparing(p -> p.getCommitteeName());
-        }
-        return chosenSort;
-
-    }
-
-    public void printAllLecturers(int choice) {
-        Comparator<Lecturer> chosenSort;
-        System.out.println("////////////////////////////////////////////////////");
+        String msgToPrint = "";
+        msgToPrint += "////////////////////////////////////////////////////";
         if (getLecturersOfCollege().isEmpty()) {
-            System.out.println("No lecturers in this college.");
-            System.out.println();
+            msgToPrint += "\nNo lecturers in this college.\n";
         }
         else{
-            System.out.println("The details of the Lecturers in the college:");
-            chosenSort = byWhatToSortLecturer(choice);
+            msgToPrint += "The details of the Lecturers in the college:\n";
+            chosenSort = LecturerSortOption.fromChoice(choice).getComparator();
+            //chosenSort = byWhatToSortLecturer(choice);
             TreeSet<Lecturer> sortedSet = new TreeSet<>(chosenSort);
             sortedSet.addAll(getLecturersOfCollege().values());
             Iterator<Lecturer> valueIterator = sortedSet.iterator();
             while (valueIterator.hasNext()) {
                 Lecturer lec = valueIterator.next();
-                System.out.println(lec);
-                System.out.println();
+                msgToPrint += lec.getName() + "\n";
             }
         }
-        System.out.println("////////////////////////////////////////////////////");
+        msgToPrint += "////////////////////////////////////////////////////";
+        return msgToPrint;
     }
 
-    public void printAllCommittees(int choiceToSortBy) {
+    public String printAllCommittees(int choiceToSortBy) {
         Comparator<Committee> chosenSortCommit;
-        System.out.println("////////////////////////////////////////////////////");
+        String msgToPrint = "////////////////////////////////////////////////////";
         if (getCommitteesOfCollege().isEmpty()) {
-            System.out.println("No committees in this college.");
-            System.out.println();
+            msgToPrint += "\nNo committees in this college.\n";
         }
         else {
-            System.out.println("The details of the Committees in the college:");
-            chosenSortCommit = byWhatToSortCommit(choiceToSortBy);
+            msgToPrint += "The details of the Committees in the college:\n";
+            chosenSortCommit = CommitteeSortOption.fromChoice(choiceToSortBy).getComparator();
+            //chosenSortCommit = byWhatToSortCommit(choiceToSortBy);
             TreeSet<Committee> sortedSet = new TreeSet<>(chosenSortCommit);
             sortedSet.addAll(getCommitteesOfCollege().values());
             Iterator<Committee> valueIterator = sortedSet.iterator();
             while (valueIterator.hasNext()) {
                 Committee commit = valueIterator.next();
-                System.out.println(commit);
-                System.out.println();
+                msgToPrint += commit.toString() + "\n";
             }
         }
-        System.out.println("////////////////////////////////////////////////////");
+        msgToPrint += "////////////////////////////////////////////////////";
+        return msgToPrint;
     }
 
     public void replaceHeadOfCommittee(String committeeName, String lecturerName) throws CustomException {
@@ -288,7 +290,7 @@ public class College implements Serializable {
         Committee committee = getCommitteesOfCollege().get(committeeName);
         try {
             if (!lecturer.equals(committee.getHeadOfCommittee())) {
-                committee.removeLecturer(lecturer);
+                committee.removeMember(lecturer);
                 if (canBeAHeadOfTheCommittee(lecturer, committee)) {
                     lecturer.addCommittee(committee);
                     committee.getHeadOfCommittee().removeCommittee(committee);
@@ -308,7 +310,7 @@ public class College implements Serializable {
         Lecturer l1 = getLecturersOfCollege().get(lecturerName1);
         Lecturer l2 = getLecturersOfCollege().get(lecturerName2);
         try {
-            if (l1.getLecturerDegree().getRank() >= 3 && l2.getLecturerDegree().getRank() >= 3) {
+            if (l1.getDegreeLevel().getRank() >= 3 && l2.getDegreeLevel().getRank() >= 3) {
                 LecturerEssaysCompare compare = new LecturerEssaysCompare();
                 return compare.compare(l1, l2);
             } else {
@@ -365,7 +367,7 @@ public class College implements Serializable {
             Committee cloneCommittee = new Committee(committee);
             try{
                 addCommittee(cloneCommittee);
-                for (Lecturer lect : cloneCommittee.getLecturers().values()){
+                for (CommitteeMember lect : cloneCommittee.getMembers().values()){
                     if (lect!=null) {
                         lect.addCommittee(cloneCommittee);
                     }
@@ -378,6 +380,38 @@ public class College implements Serializable {
         }
         else {
             throw new CustomException("Committee doesn't exist.");
+        }
+    }
+    public String isValidDLInput(String input) throws CustomException {
+        String normalized = input.toUpperCase().trim();
+        for (DegreeLevel degreeLevel : DegreeLevel.values()) {
+            if (degreeLevel.name().toUpperCase().trim().equals(input.toUpperCase().trim())) {
+                return degreeLevel.name().trim().toUpperCase();
+            }
+        }
+        switch (normalized) {
+            case "DOC":
+                return "DOCTOR";
+            case "PROF":
+                return "PROFESSOR";
+            case "FIRST":
+                return "FIRST_DIPLOMA";
+            case "SECOND":
+                return "SECOND_DIPLOMA";
+            case "FIRST DIPLOMA":
+                return "FIRST_DIPLOMA";
+            case "SECOND DIPLOMA":
+                return "SECOND_DIPLOMA";
+            case "1":
+                return "FIRST_DIPLOMA";
+            case "2":
+                return "SECOND_DIPLOMA";
+            case "3":
+                return "DOCTOR";
+            case "4":
+                return "PROFESSOR";
+            default:
+                throw new CustomException("\nYour input isn't a valid degree level, please choose another one: ");
         }
     }
 }

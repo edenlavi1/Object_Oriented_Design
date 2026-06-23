@@ -18,8 +18,9 @@ public class Doctor extends Lecturer implements Serializable {
     public void setEssays(HashSet<String> essays) {
         this.essays = essays;
     }
-    public int countNumberOfEssays(){
-        return getEssays().size();
+    @Override
+    public int getPublishedEssaysCount() {
+        return this.essays.size();
     }
     public boolean isEssayInLecturer(String essayName){
         return getEssays().contains(essayName);

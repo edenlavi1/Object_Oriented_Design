@@ -8,12 +8,12 @@ import java.util.TreeSet;
 public class Department implements Serializable {
     private String departmentName;
     private int numberOfStudents;
-    private HashMap<String,Lecturer> lecturers;
+    private HashMap<String,DepartmentMember> members;
 
     public Department(String departmentName, int numberOfStudents) {
         this.departmentName = departmentName;
         this.numberOfStudents = numberOfStudents;
-        this.lecturers = new HashMap<String,Lecturer>();
+        this.members = new HashMap<String,DepartmentMember>();
     }
 
     public String getDepartmentName() {
@@ -32,66 +32,66 @@ public class Department implements Serializable {
         this.numberOfStudents = numberOfStudents;
     }
 
-    public HashMap<String,Lecturer> getLecturers() {
-        return lecturers;
+    public HashMap<String,DepartmentMember> getMembers() {
+        return members;
     }
 
-    public void setLecturers(HashMap<String,Lecturer> lecturers) {
-        this.lecturers = lecturers;
+    public void setMembers(HashMap<String,DepartmentMember> members) {
+        this.members = members;
     }
 
-    public boolean addLecturer(Lecturer lecturer) {
-        if (lecturer != null && !getLecturers().containsKey(lecturer.getLecturerName())) {
-            HashMap<String,Lecturer> lecturers = getLecturers();
-            lecturers.put(lecturer.getLecturerName(),lecturer);
-            setLecturers(lecturers);
+    public boolean addMember(DepartmentMember member) {
+        if (member != null && !getMembers().containsKey(member.getName())) {
+            HashMap<String,DepartmentMember> members1 = getMembers();
+            members1.put(member.getName(),member);
+            setMembers(members1);
             return true;
         }
         return false;
     }
-    public double getAveregeWageOfLecturers() {
+    public double getAveregeWageOfMembers() {
         double sum = 0;
-        for (Lecturer lect : this.lecturers.values()) {
-            if (lect != null) {
-                sum += lect.getLecturerWage();
+        for (DepartmentMember memb : this.members.values()) {
+            if (memb != null) {
+                sum += memb.getWage();
             }
         }
-        if (!getLecturers().isEmpty()) {
-            return (sum/getLecturers().size());
+        if (!getMembers().isEmpty()) {
+            return (sum/getMembers().size());
         }
         return 0;
     }
     public int countEssaysInDepartment() {
         int count=0;
-        for (Lecturer lect : this.lecturers.values()) {
-            if (lect != null && lect.getLecturerDegree().getRank()>=3){
-                count+=((Doctor)lect).countNumberOfEssays();
+        for (DepartmentMember memb : this.members.values()) {
+            if (memb != null){
+                count += memb.getPublishedEssaysCount();
             }
         }
         return count;
     }
-    public int countNumberLecturer(){
-        return getLecturers().size();
+    public int countNumberMembers() {
+        return getMembers().size();
     }
     @Override
     public String toString() {
-        String strOfLecturers = "";
-        if (getLecturers().isEmpty()) {
-            strOfLecturers = "has none";
+        String strOfMembers = "";
+        if (getMembers().isEmpty()) {
+            strOfMembers = "has none";
         }
         else {
-            TreeSet<Lecturer> allLectuersInDept = new TreeSet<>(getLecturers().values());
-            Iterator<Lecturer> lecturerValIter = allLectuersInDept.iterator();
-            while(lecturerValIter.hasNext())
+            TreeSet<DepartmentMember> allMembersInDept = new TreeSet<>(getMembers().values());
+            Iterator<DepartmentMember> memberValIter = allMembersInDept.iterator();
+            while(memberValIter.hasNext())
             {
-                Lecturer lect = lecturerValIter.next();
-                System.out.println(lect.getLecturerName());
+                DepartmentMember memb = memberValIter.next();
+                System.out.println(memb.getName());
             }
         }
         return "Committee Details:\n" +
                 "  Name         : " + departmentName + "\n" +
                 "  Number of students : " + numberOfStudents + "\n" +
-                "  Lecturers in the committee: " + strOfLecturers + "\n";
+                "  Members in the committee: " + strOfMembers + "\n";
     }
     @Override
     public boolean equals(Object obj) {
@@ -101,11 +101,11 @@ public class Department implements Serializable {
         if (departmentName.equals(other.getDepartmentName())) return false;
         if (numberOfStudents == other.getNumberOfStudents()) return false;
         boolean result=true;
-        if (this.lecturers.size() != other.getLecturers().size()) {
+        if (this.members.size() != other.getMembers().size()) {
             return false;
         }
-        for (Lecturer lect : this.lecturers.values()) {
-            if (lect!=null &&!other.getLecturers().containsKey(lect.getLecturerName()))
+        for (DepartmentMember memb : this.members.values()) {
+            if (memb!=null &&!other.getMembers().containsKey(memb.getName()))
                 result = false;
         }
         return result;

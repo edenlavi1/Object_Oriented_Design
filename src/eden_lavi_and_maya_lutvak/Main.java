@@ -4,6 +4,7 @@ package eden_lavi_and_maya_lutvak;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.ObjectOutputStream;
+import java.util.HashSet;
 import java.util.Scanner;
 
 public class Main {
@@ -61,7 +62,7 @@ public class Main {
                         String degree = scanner.nextLine();
                         while (true) {
                             try{
-                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.isValidInput(degree);
+                                degreeLevelName = college.isValidDLInput(degree);
                                 break;
 
                             }
@@ -84,7 +85,25 @@ public class Main {
                         System.out.print("Enter the lecturer's wage : ");
                         double wage = scanner.nextDouble();
                         scanner.nextLine();
-                        college.createLecturer(lecturerName,lecturerId,degreeLevel,degreeName,wage);
+                        int numberOfEssays;
+                        HashSet<String> essays = null;
+                        String Namecollege = "";
+                        if (degreeLevel.name().equals("DOCTOR") || degreeLevel.name().equals("PROFESSOR")) {
+                            System.out.print("Enter number of essays : ");
+                            numberOfEssays = scanner.nextInt();
+                            scanner.nextLine();
+                            essays = new HashSet<>();
+                            for (int i = 0; i < numberOfEssays; i++) {
+                                System.out.print("Enter the name of the " + (i + 1) + " essay : ");
+                                String essay = scanner.nextLine();
+                                essays.add(essay);
+                            }
+                            if (degreeLevel.name().equals("PROFESSOR")) {
+                                System.out.print("Enter the name of the college that gave the degree : ");
+                                Namecollege = scanner.nextLine();
+                            }
+                        }
+                        college.createLecturer(lecturerName,lecturerId,degreeLevel,degreeName,wage, essays, Namecollege);
                         success=true;
                         break;
                     }
@@ -128,17 +147,18 @@ public class Main {
                         System.out.print("Enter the committee's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
                         while (true) {
                             try{
-                                degreeLevelName = eden_lavi_and_maya_lutvak.DegreeLevel.isValidInput(scanner.nextLine());
+                                degreeLevelName = college.isValidDLInput(scanner.nextLine());
                                 break;
 
                             }
                             catch(CustomException e) {
                                 System.out.println(e.getMessage());
-                                System.out.print("Enter the lecturer's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
+                                System.out.print("Enter the committee's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
                             }
                         }
                         eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
-                        committee = new Committee(committeeName, college.getLecturersOfCollege().get(headName),degreeLevel);
+                        committee = college.createCommittee(committeeName, headName, degreeLevel);
+                        //committee = new Committee(committeeName, college.getLecturersOfCollege().get(headName),degreeLevel);
                         System.out.println();
                         college.addCommittee(committee);
                         success=true;
@@ -326,6 +346,7 @@ public class Main {
                 System.out.println(" 1- Name of lecturer\n 2 - ID of lecturer\n 3- Degree of lecturer\n 4- Name of degree \n 5- Wage of lecturer");
                 System.out.print("Enter here: ");
                 int choice = scanner.nextInt();
+                scanner.nextLine();
                 System.out.println();
                 while (!(choice <= 5 && choice >= 1)) {
                     System.out.println("Input invalid! Please choose again.");
@@ -333,12 +354,14 @@ public class Main {
                     System.out.println("**If you want to exit to the menu- enter 0**");
                     System.out.print("Enter here: ");
                     choice = scanner.nextInt();
+                    scanner.nextLine();
                     System.out.println();
                     if (choice == 0)
                         break;
                 }
                 if (choice != 0) {
-                    college.printAllLecturers(choice);
+                    String msgToPrint = college.printAllLecturers(choice);
+                    System.out.println(msgToPrint);
                 }
             }
             else if (option.equals("10")) {
@@ -346,6 +369,7 @@ public class Main {
                 System.out.println(" 1- Name of committee\n 2- Name of head of committee\n 3- The degree level of the committee");
                 System.out.print("Enter here: ");
                 int choiceToSortBy = scanner.nextInt();
+                scanner.nextLine();
                 System.out.println();
                 while (!(choiceToSortBy <= 3 && choiceToSortBy >= 1)) {
                     System.out.println("Input invalid! Please choose again.");
@@ -353,12 +377,14 @@ public class Main {
                     System.out.println("**If you want to exit to the menu- enter 0**");
                     System.out.print("Enter here: ");
                     choiceToSortBy = scanner.nextInt();
+                    scanner.nextLine();
                     System.out.println();
                     if (choiceToSortBy == 0)
                         break;
                 }
                 if (choiceToSortBy != 0) {
-                    college.printAllCommittees(choiceToSortBy);
+                    String msgToPrint = college.printAllCommittees(choiceToSortBy);
+                    System.out.println(msgToPrint);
                 }
 
             } else if (option.equals("11")) {

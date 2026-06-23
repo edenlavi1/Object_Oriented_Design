@@ -1,11 +1,9 @@
 //עדן לביא 216113621, מאיה לוטואק 328203112
 package eden_lavi_and_maya_lutvak;
 import java.io.Serializable;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.TreeSet;
-public class Lecturer implements Serializable {
+import java.util.*;
+
+public class Lecturer implements Serializable, CommitteeMember, DepartmentMember {
     private String lecturerName;
     private int lecturerId;
     private DegreeLevel lecturerDegree;
@@ -23,13 +21,23 @@ public class Lecturer implements Serializable {
         this.lecturerDepartment=null;
         this.lecturerCommittees=new HashMap<String,Committee>();
     }
+    public static Lecturer create(String name, int id, DegreeLevel level, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
+        if (level == DegreeLevel.PROFESSOR) {
+            return new Professor(name, id, level, degreeName, wage, essays, grantingCollege);
+        } else if (level == DegreeLevel.DOCTOR) {
+            return new Doctor(name, id, level, degreeName, wage, essays);
+        } else {
+            return new Lecturer(name, id, level, degreeName, wage);
+        }
+    }
     public HashMap<String,Committee> getLecturerCommittees() {
         return lecturerCommittees;
     }
     public void setLecturerCommittees(HashMap<String,Committee> lecturerCommittees) {
         this.lecturerCommittees = lecturerCommittees;
     }
-    public String getLecturerName() {
+
+    public String getName() {
         return lecturerName;
     }
     public void setLecturerName(String lecturerName) {
@@ -41,7 +49,7 @@ public class Lecturer implements Serializable {
     public void setLecturerId(int lecturerId) {
         this.lecturerId = lecturerId;
     }
-    public DegreeLevel getLecturerDegree() {
+    public DegreeLevel getDegreeLevel() {
         return lecturerDegree;
     }
     public void setLecturerDegree(DegreeLevel lecturerDegree) {
@@ -53,7 +61,7 @@ public class Lecturer implements Serializable {
     public void setDegreeName(String degreeName) {
         this.degreeName = degreeName;
     }
-    public double getLecturerWage() {
+    public double getWage() {
         return lecturerWage;
     }
     public void setLecturerWage(double lecturerWage) {
@@ -79,6 +87,9 @@ public class Lecturer implements Serializable {
         HashMap<String,Committee> committees = getLecturerCommittees();
         committees.remove(committee.getCommitteeName());
         setLecturerCommittees(committees);
+    }
+    public int getPublishedEssaysCount() {
+        return 0;
     }
     public String toString() {
         String strCommittes="";
@@ -139,42 +150,5 @@ enum DegreeLevel implements Serializable{
     public int getRank() {
         return rank;
     }
-    public boolean HeadOfCommitteeRankCheck() {
-        if (getRank()>2) {
-            return true;
-        }
-        return false;
-    }
-    public static String isValidInput(String input) throws CustomException {
-        String normalized = input.toUpperCase().trim();
-        for (DegreeLevel degreeLevel : DegreeLevel.values()) {
-            if (degreeLevel.name().toUpperCase().trim().equals(input.toUpperCase().trim())) {
-                return degreeLevel.name().trim().toUpperCase();
-            }
-        }
-        switch (normalized) {
-            case "DOC":
-                return "DOCTOR";
-            case "PROF":
-                return "PROFESSOR";
-            case "FIRST":
-                return "FIRST_DIPLOMA";
-            case "SECOND":
-                return "SECOND_DIPLOMA";
-            case "FIRST DIPLOMA":
-                return "FIRST_DIPLOMA";
-            case "SECOND DIPLOMA":
-                return "SECOND_DIPLOMA";
-            case "1":
-                return "FIRST_DIPLOMA";
-            case "2":
-                return "SECOND_DIPLOMA";
-            case "3":
-                return "DOCTOR";
-            case "4":
-                return "PROFESSOR";
-            default:
-                throw new CustomException("\nYour input isn't a valid degree level, please choose another one: ");
-        }
-    }
+
 }
