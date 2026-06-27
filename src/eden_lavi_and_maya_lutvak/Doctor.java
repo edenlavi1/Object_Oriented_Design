@@ -5,7 +5,7 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Iterator;
 
-public class Doctor extends Lecturer implements Serializable {
+public class Doctor extends Lecturer implements Serializable, Researcher {
     private HashSet<String> essays;
     public Doctor(String lecturerName,int lecturerId,DegreeLevel lecturerDegree,String degreeName,double lecturerWage,HashSet<String>essays)
     {

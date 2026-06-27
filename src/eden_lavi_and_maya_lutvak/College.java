@@ -72,23 +72,6 @@ public class College implements Serializable {
             throw new CustomException(e.getMessage());
         }
     }
-//    public void createLecturer(String lecturerName, int lectuereId, DegreeLevel degreeLevel, String degreeName, double wage, HashSet<String> essays, String collegeName) throws CustomException {
-//        Lecturer lecturer = null;
-//        if (degreeLevel.getRank() >= 3) {
-//            if (degreeLevel.name().equals("PROFESSOR"))
-//                lecturer = new Professor(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
-//            else
-//                lecturer = new Doctor(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays);
-//        }
-//        else
-//            lecturer = new Lecturer(lecturerName, lectuereId, degreeLevel, degreeName, wage);
-//        try {
-//            addLecturer(lecturer);
-//        } catch (Exception e) {
-//            throw new CustomException(e.getMessage());
-//        }
-//    }
-
     public void addLecturer(Lecturer lecturer) throws CustomException {
         if (lecturer != null && !getLecturersOfCollege().containsKey(lecturer.getName())) {
             HashMap<String, Lecturer> lecturers = getLecturersOfCollege();
@@ -201,45 +184,6 @@ public class College implements Serializable {
         }
         throw new CustomException("The department does not exist in this college.");
     }
-
-//    public Comparator<Lecturer> byWhatToSortLecturer(int choice) {
-//        Comparator<Lecturer> chosenSort;
-//        if (choice == 1)
-//            chosenSort = (p1, p2) -> p1.getName().compareTo(p2.getName());
-//        else if (choice == 2)
-//            chosenSort = (p1, p2) -> Integer.compare(p1.getLecturerId(), p2.getLecturerId());
-//        else if (choice == 3)
-//            chosenSort = (p1, p2) -> Integer.compare(p1.getDegreeLevel().getRank(), p2.getDegreeLevel().getRank());
-//        else if (choice == 4)
-//            chosenSort = (p1, p2) -> p1.getDegreeName().compareTo(p2.getDegreeName());
-//        else if (choice == 5)
-//            chosenSort = (p1, p2) -> Double.compare(p1.getWage(), p2.getWage());
-//        else
-//            chosenSort = null;
-//        if (choice != 1) {
-//            chosenSort = chosenSort.thenComparing(p -> p.getName());
-//        }
-//        return chosenSort;
-//    }
-//
-//
-//    public Comparator<Committee> byWhatToSortCommit(int choiceCommit) {
-//        Comparator<Committee> chosenSort;
-//        if (choiceCommit == 1)
-//            chosenSort = (p1, p2) -> p1.getCommitteeName().compareTo(p2.getCommitteeName());
-//        else if(choiceCommit == 2)
-//            chosenSort = (p1,p2) -> p1.getHeadOfCommittee().getName().compareTo(p2.getHeadOfCommittee().getName());
-//        else if (choiceCommit == 3)
-//            chosenSort = (p1, p2) -> Integer.compare(p1.getCommitteeDegreeLevel().getRank(), p2.getCommitteeDegreeLevel().getRank());
-//        else
-//            chosenSort = null;
-//        if (choiceCommit != 1) {
-//            chosenSort = chosenSort.thenComparing(p -> p.getCommitteeName());
-//        }
-//        return chosenSort;
-//
-//    }
-
     public String printAllLecturers(int choice){
         Comparator<Lecturer> chosenSort;
         String msgToPrint = "";
@@ -309,15 +253,15 @@ public class College implements Serializable {
     public int compareBetweenHigherLectures(String lecturerName1, String lecturerName2) throws CustomException {
         Lecturer l1 = getLecturersOfCollege().get(lecturerName1);
         Lecturer l2 = getLecturersOfCollege().get(lecturerName2);
-        try {
-            if (l1.getDegreeLevel().getRank() >= 3 && l2.getDegreeLevel().getRank() >= 3) {
-                LecturerEssaysCompare compare = new LecturerEssaysCompare();
-                return compare.compare(l1, l2);
-            } else {
-                throw new CustomException("One or more of the lecturers are not doctor/professor.");
-            }
-        } catch (NullPointerException e) {
+        if(l1 == null || l2 == null)
             throw new CustomException("One of the lecturers doesn't exist in this college.");
+        if(l1 instanceof Researcher && l2 instanceof Researcher)
+        {
+            LecturerEssaysCompare compare = new LecturerEssaysCompare();
+            return compare.compare((Researcher) l1, (Researcher) l2);
+        }
+        else {
+            throw new CustomException("One or more of the lecturers are not doctor/professor.");
         }
     }
 

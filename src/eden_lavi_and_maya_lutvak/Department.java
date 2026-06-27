@@ -64,8 +64,8 @@ public class Department implements Serializable {
     public int countEssaysInDepartment() {
         int count=0;
         for (DepartmentMember memb : this.members.values()) {
-            if (memb != null){
-                count += memb.getPublishedEssaysCount();
+            if (memb instanceof Researcher){
+                count += ((Researcher )memb).getPublishedEssaysCount();
             }
         }
         return count;
@@ -88,18 +88,18 @@ public class Department implements Serializable {
                 System.out.println(memb.getName());
             }
         }
-        return "Committee Details:\n" +
+        return "Department Details:\n" +
                 "  Name         : " + departmentName + "\n" +
                 "  Number of students : " + numberOfStudents + "\n" +
-                "  Members in the committee: " + strOfMembers + "\n";
+                "  Members in the Department: " + strOfMembers + "\n";
     }
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         Department other = (Department) obj;
-        if (departmentName.equals(other.getDepartmentName())) return false;
-        if (numberOfStudents == other.getNumberOfStudents()) return false;
+        if (!departmentName.equals(other.getDepartmentName())) return false;
+        if (numberOfStudents != other.getNumberOfStudents()) return false;
         boolean result=true;
         if (this.members.size() != other.getMembers().size()) {
             return false;

@@ -22,13 +22,7 @@ public class Lecturer implements Serializable, CommitteeMember, DepartmentMember
         this.lecturerCommittees=new HashMap<String,Committee>();
     }
     public static Lecturer create(String name, int id, DegreeLevel level, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
-        if (level == DegreeLevel.PROFESSOR) {
-            return new Professor(name, id, level, degreeName, wage, essays, grantingCollege);
-        } else if (level == DegreeLevel.DOCTOR) {
-            return new Doctor(name, id, level, degreeName, wage, essays);
-        } else {
-            return new Lecturer(name, id, level, degreeName, wage);
-        }
+        return level.createInstance(name, id, degreeName, wage, essays, grantingCollege);
     }
     public HashMap<String,Committee> getLecturerCommittees() {
         return lecturerCommittees;
@@ -88,9 +82,6 @@ public class Lecturer implements Serializable, CommitteeMember, DepartmentMember
         committees.remove(committee.getCommitteeName());
         setLecturerCommittees(committees);
     }
-    public int getPublishedEssaysCount() {
-        return 0;
-    }
     public String toString() {
         String strCommittes="";
         if (getLecturerCommittees().isEmpty()) {
@@ -137,11 +128,30 @@ public class Lecturer implements Serializable, CommitteeMember, DepartmentMember
     }
 }
 enum DegreeLevel implements Serializable{
-    FIRST_DIPLOMA(1),
-    SECOND_DIPLOMA(2),
-    DOCTOR(3),
-    PROFESSOR(4);
-
+    FIRST_DIPLOMA(1) {
+        @Override
+        public Lecturer createInstance(String name, int id, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
+            return new Lecturer(name, id, this, degreeName, wage);
+        }
+    },
+    SECOND_DIPLOMA(2) {
+        @Override
+        public Lecturer createInstance(String name, int id, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
+            return new Lecturer(name, id, this, degreeName, wage);
+        }
+    },
+    DOCTOR(3) {
+        @Override
+        public Lecturer createInstance(String name, int id, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
+            return new Doctor(name, id, this, degreeName, wage, essays);
+        }
+    },
+    PROFESSOR(4) {
+        @Override
+        public Lecturer createInstance(String name, int id, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
+            return new Professor(name, id, this, degreeName, wage, essays, grantingCollege);
+        }
+    };
     private int rank;
 
     DegreeLevel(int rank) {
@@ -150,5 +160,5 @@ enum DegreeLevel implements Serializable{
     public int getRank() {
         return rank;
     }
-
+    public abstract Lecturer createInstance(String name, int id, String degreeName, double wage, HashSet<String> essays, String grantingCollege);
 }
