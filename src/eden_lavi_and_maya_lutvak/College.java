@@ -200,7 +200,7 @@ public class College implements Serializable {
             Iterator<Lecturer> valueIterator = sortedSet.iterator();
             while (valueIterator.hasNext()) {
                 Lecturer lec = valueIterator.next();
-                msgToPrint += lec.getName() + "\n";
+                msgToPrint += lec.toString() + "\n";
             }
         }
         msgToPrint += "////////////////////////////////////////////////////";
