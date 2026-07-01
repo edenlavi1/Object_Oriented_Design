@@ -5,18 +5,42 @@ import java.io.*;
 import java.util.*;
 
 public class College implements Serializable {
+    private static College instance = null;
     private String collegeName;
     private HashMap<String, Lecturer> lecturersOfCollege;
     private HashMap<String, Committee> committeesOfCollege;
     private HashMap<String, Department> departmentsOfCollege;
 
-    public College(String collegeName) {
+    private College(String collegeName) {
         this.collegeName = collegeName;
         lecturersOfCollege = new HashMap<String, Lecturer>();
         committeesOfCollege = new HashMap<String, Committee>();
         departmentsOfCollege = new HashMap<String, Department>();
     }
+    public static College getInstance(String collegeName)
+    {
+        if(instance == null)
+        {
+            instance = loadCollegeFromFile(collegeName);
+            if(instance == null)
+                instance = new College(collegeName);
+        }
+        return instance;
+    }
+    private static College loadCollegeFromFile(String collegeName) {
+        File folder = new File("src/eden_lavi_and_maya_lutvak/College_Files");
+        File file = new File(folder, collegeName);
 
+        if (file.exists()) {
+            try (FileInputStream fis = new FileInputStream(file);
+                 ObjectInputStream ois = new ObjectInputStream(fis)) {
+                return (College) ois.readObject();
+            } catch (Exception e) {
+                System.out.println("Error loading from file: " + e.getMessage());
+            }
+        }
+        return null; // מחזיר null אם הקובץ לא קיים או הייתה שגיאה
+    }
     public String getCollegeName() {
         return collegeName;
     }
@@ -65,7 +89,7 @@ public class College implements Serializable {
         return college;
     }
     public void createLecturer(String lecturerName, int lectuereId, DegreeLevel degreeLevel, String degreeName, double wage, HashSet<String> essays, String collegeName) throws CustomException {
-        Lecturer lecturer = Lecturer.create(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
+        Lecturer lecturer = LecturerFactory.createLecturer(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
         try {
             addLecturer(lecturer);
         } catch (Exception e) {

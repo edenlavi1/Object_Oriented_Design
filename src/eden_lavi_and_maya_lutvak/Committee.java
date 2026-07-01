@@ -14,7 +14,7 @@ public class Committee implements Serializable {
     private static int HOC_rank = 3; //head of committee minimum rank
     private DegreeLevel CommitteeDegreeLevel;
 
-    public Committee(String CommitteeName,CommitteeMember headOfCommittee,DegreeLevel committeeDegreeLevel) {
+    protected Committee(String CommitteeName,CommitteeMember headOfCommittee,DegreeLevel committeeDegreeLevel) {
         this.CommitteeName = CommitteeName;
         this.members = new HashMap<String,CommitteeMember>();
         this.headOfCommittee = headOfCommittee;

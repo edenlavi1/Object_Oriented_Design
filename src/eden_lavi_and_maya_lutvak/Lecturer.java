@@ -21,9 +21,6 @@ public class Lecturer implements Serializable, CommitteeMember, DepartmentMember
         this.lecturerDepartment=null;
         this.lecturerCommittees=new HashMap<String,Committee>();
     }
-    public static Lecturer create(String name, int id, DegreeLevel level, String degreeName, double wage, HashSet<String> essays, String grantingCollege) {
-        return level.createInstance(name, id, degreeName, wage, essays, grantingCollege);
-    }
     public HashMap<String,Committee> getLecturerCommittees() {
         return lecturerCommittees;
     }

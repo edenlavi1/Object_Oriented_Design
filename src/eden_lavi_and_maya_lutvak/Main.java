@@ -12,7 +12,7 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         System.out.print("Enter college name : ");
         String collegeName = scanner.nextLine();
-        College college = College.GetCollege(collegeName);
+        College college = College.getInstance(collegeName);
         System.out.println();
         String menu="0-exit \n" +
                 "1-Add lecturer \n"+
@@ -47,8 +47,7 @@ public class Main {
                         System.out.print("Enter the name of the lecturer: ");
                         lecturerName = scanner.nextLine();
                         while (college.getLecturersOfCollege().containsKey(lecturerName)) {
-                            System.out.println();
-                            System.out.println("This name is already taken, please choose another one. ");
+                            System.out.println("\nThis name is already taken, please choose another one. ");
                             System.out.print("If you want to exit to the menu- enter 0. else enter name of lecturer: ");
                             lecturerName = scanner.nextLine();
                         }
@@ -72,15 +71,13 @@ public class Main {
                                 System.out.print("Enter the lecturer's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
                                 degree = scanner.nextLine();
                                 if (degree.equals("0")) {
-                                    break;
-                                }
+                                    break; }
                             }
                         }
                         if (degree.equals("0")) {
                             break;
                         }
-                        eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
-                        System.out.print("Enter the lecturer's degree name : ");
+                        DegreeLevel degreeLevel = DegreeLevel.valueOf(degreeLevelName);                        System.out.print("Enter the lecturer's degree name : ");
                         String degreeName = scanner.nextLine();
                         System.out.print("Enter the lecturer's wage : ");
                         double wage = scanner.nextDouble();
@@ -95,21 +92,20 @@ public class Main {
                             essays = new HashSet<>();
                             for (int i = 0; i < numberOfEssays; i++) {
                                 System.out.print("Enter the name of the " + (i + 1) + " essay : ");
-                                String essay = scanner.nextLine();
-                                essays.add(essay);
+                                essays.add(scanner.nextLine());
                             }
                             if (degreeLevel.name().equals("PROFESSOR")) {
                                 System.out.print("Enter the name of the college that gave the degree : ");
                                 Namecollege = scanner.nextLine();
                             }
                         }
-                        college.createLecturer(lecturerName,lecturerId,degreeLevel,degreeName,wage, essays, Namecollege);
-                        success=true;
+                        Lecturer newLecturer = LecturerFactory.createLecturer(lecturerName, lecturerId, degreeLevel, degreeName, wage, essays, Namecollege);
+                        college.addLecturer(newLecturer);
+                        success = true;
                         break;
                     }
                     catch (CustomException e) {
-                        System.out.println();
-                        System.out.println(e.getMessage());
+                        System.out.println("\n" + e.getMessage());
                         System.out.print("If you want to exit to the menu- enter 0. else enter any letter: ");
                         String outCheck=scanner.nextLine();
                         if (outCheck.equals("0")) {
@@ -157,8 +153,7 @@ public class Main {
                             }
                         }
                         eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
-                        committee = college.createCommittee(committeeName, headName, degreeLevel);
-                        //committee = new Committee(committeeName, college.getLecturersOfCollege().get(headName),degreeLevel);
+                        committee =CommitteeFactory.createCommittee(committeeName, college.getLecturersOfCollege().get(headName), degreeLevel);
                         System.out.println();
                         college.addCommittee(committee);
                         success=true;
