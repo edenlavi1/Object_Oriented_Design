@@ -13,6 +13,7 @@ public class Main {
         System.out.print("Enter college name : ");
         String collegeName = scanner.nextLine();
         College college = College.getInstance(collegeName);
+        CollegeFacade facade = new CollegeFacade(scanner, college);
         System.out.println();
         String menu="0-exit \n" +
                 "1-Add lecturer \n"+
@@ -120,91 +121,34 @@ public class Main {
                     System.out.println("Lecturer " + lecturerName + " added to the college!");
                 }
             } else if (option.equals("2")) {
-                String degreeLevelName="";
-                String headName = "";
-                Committee committee=null;
-                String committeeName="";
-                boolean success=false;
                 while (true) {
                     try {
-                        System.out.print("Enter the name of the committee: ");
-                        committeeName = scanner.nextLine();
-                        while (college.getCommitteesOfCollege().containsKey(committeeName)) {
-                            System.out.println();
-                            System.out.println("This name is already taken, please choose another one. ");
-                            System.out.print("If you want to exit to the menu- enter 0. else enter name of committee: ");
-                            committeeName = scanner.nextLine();
-                        }
-                        if (committeeName.equals("0")) {
-                            break;
-                        }
-                        System.out.print("Enter the name of the head of the committee: ");
-                        headName = scanner.nextLine();
-                        System.out.print("Enter the committee's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
-                        while (true) {
-                            try{
-                                degreeLevelName = college.isValidDLInput(scanner.nextLine());
-                                break;
-
-                            }
-                            catch(CustomException e) {
-                                System.out.println(e.getMessage());
-                                System.out.print("Enter the committee's degree level (1. first diploma, 2. second diploma, 3. doctor, 4. professor): ");
-                            }
-                        }
-                        eden_lavi_and_maya_lutvak.DegreeLevel degreeLevel = eden_lavi_and_maya_lutvak.DegreeLevel.valueOf(degreeLevelName);
-                        committee =CommitteeFactory.createCommittee(committeeName, college.getLecturersOfCollege().get(headName), degreeLevel);
-                        System.out.println();
-                        college.addCommittee(committee);
-                        success=true;
+                        System.out.println("In all inputs write 0 to exit");
+                        System.out.print("Enter committee name: ");
+                        String committeeName = scanner.nextLine();
+                        if (committeeName.equals("0")) return;
+                        System.out.print("Enter head name: ");
+                        String headName = scanner.nextLine();
+                        if (headName.equals("0")) return;
+                        System.out.print("Enter degree level (1-4): ");
+                        String inputDL = scanner.nextLine();
+                        if (inputDL.equals("0")) return;
+                        facade.createNewCommittee(committeeName, headName, inputDL);
+                        System.out.println("Committee added successfully!");
                         break;
-                    }
-                    catch (CustomException e){
-                        System.out.println();
-                        System.out.println(e.getMessage());
-                        System.out.print("If you want to exit to the menu- enter 0. else enter any letter: ");
-                        String outCheck=scanner.nextLine();
-                        if (outCheck.equals("0")) {
-                            break;
-                        }
-                        System.out.println("Please choose again : ");
-                        System.out.println();
-                    }
-                }
-                if (success) {
-                    System.out.println("Committee " + committeeName + " added to the college!");
-                }
-            } else if (option.equals("3")) {
-                String lecturerName = "";
-                String committeeName="";
-                boolean success = false;
-                while (true) {
-                    try {
-                        System.out.print("Enter the name of the lecturer: ");
-                        lecturerName = scanner.nextLine();
-                        System.out.print("Enter the name of the committee: ");
-                        committeeName = scanner.nextLine();
-                        college.addLecturerToCommittee(committeeName, lecturerName);
-                        success = true;
-                        break;
-                    }
-                    catch (CustomException e){
-                        System.out.println();
-                        System.out.println(e.getMessage());
-                        System.out.print("If you want to exit to the menu- enter 0. else enter any letter: ");
-                        String outCheck=scanner.nextLine();
-                        if (outCheck.equals("0")) {
-                            break;
-                        }
-                        System.out.println("Please choose again : ");
-                        System.out.println();
-                    }
-                }
-                if (success) {
-                    System.out.println();
-                    System.out.println("The lecturer " + lecturerName + " added to "+committeeName+" committee!");
-                }
 
+                    } catch (DuplicateNameException | LecturerNotFoundException e) {
+                        System.out.println("Error: " + e.getMessage());
+                        System.out.println("Please try again.\n");
+                    } catch (InvalidDegreeException e) {
+                        System.out.println("Error: " + e.getMessage());
+                        System.out.println("Re-enter degree only.\n");
+                    } catch (CustomException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                }
+            }else if (option.equals("3")) {
+                facade.assignLecturerToCommittee();
             } else if (option.equals("4")) {
                 String lecturerName = "";
                 String committeeName="";

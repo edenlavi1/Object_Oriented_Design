@@ -114,20 +114,13 @@ public class College implements Serializable {
         return committee;
     }
     public void addCommittee(Committee committee) throws CustomException {
-        if (committee != null && committee.getHeadOfCommittee() != null) {
-            if (!getCommitteesOfCollege().containsKey(committee.getCommitteeName()) && canBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee)) {
-                HashMap<String, Committee> committees = getCommitteesOfCollege();
-                committees.put(committee.getCommitteeName(), committee);
-                setCommitteesOfCollege(committees);
-                committee.getHeadOfCommittee().addCommittee(committee);
-            } else if (getCommitteesOfCollege().containsKey(committee.getCommitteeName())) {
-                throw new CustomException("Committee already exists in this college.");
-            } else {
-                throw new CustomException("The head of committee does not meet the criteria.");
-            }
-        } else if (committee.getHeadOfCommittee() == null) {
-            throw new CustomException("The head of committee does not exist in this college.");
-        }
+        String name = committee.getCommitteeName();
+        if (committeesOfCollege.containsKey(name))
+            throw new DuplicateNameException(name);
+        if (!canBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee))
+            throw new InvalidDegreeException("Head does not meet criteria.");
+        committeesOfCollege.put(name, committee);
+        committee.getHeadOfCommittee().addCommittee(committee);
     }
 
     public boolean canBeAHeadOfTheCommittee(CommitteeMember member, Committee committee) {
