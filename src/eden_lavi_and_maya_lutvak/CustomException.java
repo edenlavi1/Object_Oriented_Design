@@ -12,15 +12,37 @@ class DuplicateNameException extends CustomException {
         super("Committee " + name + " already exists.");
     }
 }
+class LecturerExists extends CustomException {
+    public LecturerExists(String name)
+    {
+        super("Lecturer " + name + " already exists.");
+    }
+}
 
 class LecturerNotFoundException extends CustomException {
     public LecturerNotFoundException(String name) {
         super("Lecturer " + name + " not found.");
     }
 }
-
+class CommitteeNotFoundException extends CustomException {
+    public CommitteeNotFoundException(String message) {
+        super(message);
+    }
+}
 class InvalidDegreeException extends CustomException {
     public InvalidDegreeException(String message) {
         super(message);
+    }
+}
+class UnreachedCriteria extends CustomException {
+    public UnreachedCriteria(String message)
+    {
+        super(message);
+    }
+}
+class HeadOfCommittee extends CustomException {
+    public HeadOfCommittee(String name)
+    {
+        super("Lecturer " + name + " is already head of the college.");
     }
 }

@@ -88,37 +88,20 @@ public class College implements Serializable {
         College college = new College(collegeName);
         return college;
     }
-    public void createLecturer(String lecturerName, int lectuereId, DegreeLevel degreeLevel, String degreeName, double wage, HashSet<String> essays, String collegeName) throws CustomException {
-        Lecturer lecturer = LecturerFactory.createLecturer(lecturerName, lectuereId, degreeLevel, degreeName, wage, essays, collegeName);
-        try {
-            addLecturer(lecturer);
-        } catch (Exception e) {
-            throw new CustomException(e.getMessage());
-        }
-    }
     public void addLecturer(Lecturer lecturer) throws CustomException {
-        if (lecturer != null && !getLecturersOfCollege().containsKey(lecturer.getName())) {
-            HashMap<String, Lecturer> lecturers = getLecturersOfCollege();
-            lecturers.put(lecturer.getName(), lecturer);
-            setLecturersOfCollege(lecturers);
-        } else if (getLecturersOfCollege().containsKey(lecturer.getName())) {
+        if (lecturersOfCollege.containsKey(lecturer.getName())) {
             throw new CustomException("Lecturer already exists in this college.");
         }
+        lecturersOfCollege.put(lecturer.getName(), lecturer);
     }
-    public Committee createCommittee(String committeeName, String headName, DegreeLevel degreeLevel) throws CustomException {
-        Lecturer head = getLecturersOfCollege().get(headName);
-        if (head == null) {
-            throw new CustomException("The head of committee does not exist in this college.");
-        }
-        Committee committee = new Committee(committeeName, head, degreeLevel);
-        return committee;
-    }
-    public void addCommittee(Committee committee) throws CustomException {
+    public void addCommittee(Committee committee)
+            throws CustomException {
         String name = committee.getCommitteeName();
-        if (committeesOfCollege.containsKey(name))
+        if (committeesOfCollege.containsKey(name)) {
             throw new DuplicateNameException(name);
-        if (!canBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee))
-            throw new InvalidDegreeException("Head does not meet criteria.");
+        }
+        if (!canBeAHeadOfTheCommittee(committee.getHeadOfCommittee(), committee)) {
+            throw new InvalidDegreeException("Head does not meet criteria."); }
         committeesOfCollege.put(name, committee);
         committee.getHeadOfCommittee().addCommittee(committee);
     }
@@ -130,31 +113,26 @@ public class College implements Serializable {
         return false;
     }
 
-    public void addLecturerToCommittee(String committeeName, String lecturerName) throws CustomException {
+    public void addLecturerToCommittee(String committeeName, String lecturerName)
+            throws CustomException {
         if (!getLecturersOfCollege().containsKey(lecturerName))
-            throw new CustomException("The lecturer does not exist in this college.");
+            throw new LecturerNotFoundException(lecturerName);
         if (!getCommitteesOfCollege().containsKey(committeeName))
-            throw new CustomException("The committee does not exist in this college.");
-        Lecturer foundLecturer = getLecturersOfCollege().get(lecturerName);
-        Committee foundCommitte = getCommitteesOfCollege().get(committeeName);
-        if (!foundLecturer.getDegreeLevel().name().equals(foundCommitte.getCommitteeDegreeLevel().name()))
-            throw new CustomException("The lecturer degree doesn't match the committee degree level.");
-        if (!foundCommitte.addMember(foundLecturer))
-            throw new CustomException("The lecturer already exists in this committee or is head of it.");
-        foundLecturer.addCommittee(foundCommitte);
+            throw new CommitteeNotFoundException(committeeName);
+        Lecturer lecturer = getLecturersOfCollege().get(lecturerName);
+        Committee committee = getCommitteesOfCollege().get(committeeName);
+        if (lecturer.getDegreeLevel() != committee.getCommitteeDegreeLevel())
+            throw new InvalidDegreeException("Lecturer degree doesn't match committee degree level.");
+        if (!committee.addMember(lecturer))
+            throw new CustomException("Lecturer already exists in committee or is the head.");
+        lecturer.addCommittee(committee);
     }
-
     public void removeLecturerFromCommittee(String committeeName, String lecturerName) throws CustomException {
-        if (getCommitteesOfCollege().containsKey(committeeName)) {
-            if (!getLecturersOfCollege().containsKey(lecturerName))
-                throw new CustomException("The lecturer does not exist in this college.");
-            if (getCommitteesOfCollege().get(committeeName).getHeadOfCommittee().getName().equals(lecturerName) || !getCommitteesOfCollege().get(committeeName).getMembers().containsKey(lecturerName))
-                throw new CustomException("The lecturer does not exist in this committee or he is head of it.");
-            getCommitteesOfCollege().get(committeeName).removeMember(getLecturersOfCollege().get(lecturerName));
-        } else
-            throw new CustomException("The committee does not exist in this college.");
+        Lecturer lecturer = getLecturersOfCollege().get(lecturerName);
+        Committee committee = getCommitteesOfCollege().get(committeeName);
+        committee.removeMember(lecturer);
+        lecturer.removeCommittee(committee);
     }
-
 
     public void addLecturerToDepartment(String departmentName, String lecturerName) throws CustomException {
         Lecturer foundLecturer = getLecturersOfCollege().get(lecturerName);
@@ -245,26 +223,15 @@ public class College implements Serializable {
         msgToPrint += "////////////////////////////////////////////////////";
         return msgToPrint;
     }
-
     public void replaceHeadOfCommittee(String committeeName, String lecturerName) throws CustomException {
         Lecturer lecturer = getLecturersOfCollege().get(lecturerName);
         Committee committee = getCommitteesOfCollege().get(committeeName);
-        try {
-            if (!lecturer.equals(committee.getHeadOfCommittee())) {
-                committee.removeMember(lecturer);
-                if (canBeAHeadOfTheCommittee(lecturer, committee)) {
-                    lecturer.addCommittee(committee);
-                    committee.getHeadOfCommittee().removeCommittee(committee);
-                    committee.setHeadOfCommittee(lecturer);
-                } else {
-                    throw new CustomException("The lecturer does not meet the criteria.");
-                }
-            } else {
-                throw new CustomException("The lecturer is already head of this committee.");
-            }
-        } catch (NullPointerException e) {
-            throw new CustomException("The committee/Lecturer is not in the college.");
+        committee.removeMember(lecturer);
+        lecturer.addCommittee(committee);
+        if (committee.getHeadOfCommittee() != null) {
+            committee.getHeadOfCommittee().removeCommittee(committee);
         }
+        committee.setHeadOfCommittee(lecturer);
     }
 
     public int compareBetweenHigherLectures(String lecturerName1, String lecturerName2) throws CustomException {
@@ -343,36 +310,32 @@ public class College implements Serializable {
             throw new CustomException("Committee doesn't exist.");
         }
     }
-    public String isValidDLInput(String input) throws CustomException {
+    public String isValidDLInput(String input) throws InvalidDegreeException {
         String normalized = input.toUpperCase().trim();
-        for (DegreeLevel degreeLevel : DegreeLevel.values()) {
-            if (degreeLevel.name().toUpperCase().trim().equals(input.toUpperCase().trim())) {
-                return degreeLevel.name().trim().toUpperCase();
-            }
-        }
+
         switch (normalized) {
             case "DOC":
+            case "3":
+            case "DOCTOR":
                 return "DOCTOR";
+
             case "PROF":
+            case "4":
+            case "PROFESSOR":
                 return "PROFESSOR";
+
             case "FIRST":
-                return "FIRST_DIPLOMA";
-            case "SECOND":
-                return "SECOND_DIPLOMA";
+            case "1":
             case "FIRST DIPLOMA":
                 return "FIRST_DIPLOMA";
+
+            case "SECOND":
+            case "2":
             case "SECOND DIPLOMA":
                 return "SECOND_DIPLOMA";
-            case "1":
-                return "FIRST_DIPLOMA";
-            case "2":
-                return "SECOND_DIPLOMA";
-            case "3":
-                return "DOCTOR";
-            case "4":
-                return "PROFESSOR";
+
             default:
-                throw new CustomException("\nYour input isn't a valid degree level, please choose another one: ");
+                throw new InvalidDegreeException("Invalid degree level input");
         }
     }
 }
