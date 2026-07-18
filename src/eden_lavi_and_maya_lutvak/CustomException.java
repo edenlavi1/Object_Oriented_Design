@@ -18,6 +18,12 @@ class LecturerExists extends CustomException {
         super("Lecturer " + name + " already exists.");
     }
 }
+class DepartmentExist extends CustomException {
+    public DepartmentExist(String name)
+    {
+        super("Department " + name + " already exists.");
+    }
+}
 
 class LecturerNotFoundException extends CustomException {
     public LecturerNotFoundException(String name) {
@@ -43,6 +49,8 @@ class UnreachedCriteria extends CustomException {
 class HeadOfCommittee extends CustomException {
     public HeadOfCommittee(String name)
     {
-        super("Lecturer " + name + " is already head of the college.");
+        super("Lecturer " + name + " is already head of the committee.");
     }
 }
+
+

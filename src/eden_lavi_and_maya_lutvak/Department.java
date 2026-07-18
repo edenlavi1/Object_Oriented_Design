@@ -42,24 +42,20 @@ public class Department implements Serializable {
 
     public boolean addMember(DepartmentMember member) {
         if (member != null && !getMembers().containsKey(member.getName())) {
-            HashMap<String,DepartmentMember> members1 = getMembers();
-            members1.put(member.getName(),member);
-            setMembers(members1);
+            getMembers().put(member.getName(), member);
             return true;
         }
         return false;
     }
-    public double getAveregeWageOfMembers() {
+    public double getDeptAvgWage() {
+        if (members.isEmpty()) {
+            return 0;
+        }
         double sum = 0;
-        for (DepartmentMember memb : this.members.values()) {
-            if (memb != null) {
-                sum += memb.getWage();
-            }
+        for (DepartmentMember member : members.values()) {
+            sum += member.getWage();
         }
-        if (!getMembers().isEmpty()) {
-            return (sum/getMembers().size());
-        }
-        return 0;
+        return sum / members.size();
     }
     public int countEssaysInDepartment() {
         int count=0;
